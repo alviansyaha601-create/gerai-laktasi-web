@@ -1,0 +1,53 @@
+<?php
+// Bersama index/create/edit produk. Aturan sama dengan CHECK tabel produk (Fase 3).
+const FOTO_DIR = __DIR__ . '/../uploads/produk/';
+
+// URL foto bila file-nya ada di uploads/produk/, selain itu null (kartu pakai latar warna).
+function foto_url(?string $foto): ?string {
+    return ($foto && is_file(FOTO_DIR . basename($foto))) ? '../uploads/produk/' . rawurlencode(basename($foto)) : null;
+}
+
+function validasi_produk(array $in): array {
+    $err = [];
+    if ($in['produk_nama'] === '') $err['produk_nama'] = 'Nama produk wajib diisi.';
+    foreach (['harga_beli_terakhir' => 'Harga beli', 'harga_jual' => 'Harga jual', 'jumlah_stok' => 'Jumlah stok'] as $f => $l)
+        if (!ctype_digit($in[$f])) $err[$f] = "$l harus angka bulat >= 0.";
+    return $err;
+}
+
+// Simpan foto upload. Mengembalikan nama file, null bila tidak ada upload; melempar RuntimeException bila tidak valid.
+function simpan_foto(string $sku): ?string {
+    if (empty($_FILES['foto']['name']) || $_FILES['foto']['error'] === UPLOAD_ERR_NO_FILE) return null;
+    $f = $_FILES['foto'];
+    if ($f['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('Upload foto gagal.');
+    if ($f['size'] > 2 * 1024 * 1024) throw new RuntimeException('Ukuran foto maksimal 2 MB.');
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
+    if (!$ext) throw new RuntimeException('Format foto harus JPG, PNG, atau WEBP.');
+    if (!is_dir(FOTO_DIR)) mkdir(FOTO_DIR, 0777, true);
+    $nama = strtolower($sku) . '.' . $ext;
+    foreach (glob(FOTO_DIR . strtolower($sku) . '.*') ?: [] as $lama) unlink($lama); // ganti foto lama
+    if (!move_uploaded_file($f['tmp_name'], FOTO_DIR . $nama)) throw new RuntimeException('Foto tidak bisa disimpan.');
+    return $nama;
+}
+
+function form_produk(array $v, array $err, string $label): void { ?>
+<form method="post" enctype="multipart/form-data" class="card form-card">
+  <label>Nama produk</label><input name="produk_nama" value="<?= e($v['produk_nama'] ?? '') ?>">
+  <?php if (isset($err['produk_nama'])): ?><div class="err-text"><?= e($err['produk_nama']) ?></div><?php endif; ?>
+  <label>Deskripsi</label><textarea name="produk_deskripsi" rows="3"><?= e($v['produk_deskripsi'] ?? '') ?></textarea>
+  <div class="dua-kolom">
+    <div><label>Harga beli terakhir (Rp)</label><input name="harga_beli_terakhir" value="<?= e($v['harga_beli_terakhir'] ?? '0') ?>" inputmode="numeric">
+      <?php if (isset($err['harga_beli_terakhir'])): ?><div class="err-text"><?= e($err['harga_beli_terakhir']) ?></div><?php endif; ?></div>
+    <div><label>Harga jual (Rp)</label><input name="harga_jual" value="<?= e($v['harga_jual'] ?? '0') ?>" inputmode="numeric">
+      <?php if (isset($err['harga_jual'])): ?><div class="err-text"><?= e($err['harga_jual']) ?></div><?php endif; ?></div>
+  </div>
+  <label>Jumlah stok</label><input name="jumlah_stok" value="<?= e($v['jumlah_stok'] ?? '0') ?>" inputmode="numeric">
+  <?php if (isset($err['jumlah_stok'])): ?><div class="err-text"><?= e($err['jumlah_stok']) ?></div><?php endif; ?>
+  <label>Foto produk <span class="muted">(JPG/PNG/WEBP, maks 2 MB, opsional)</span></label>
+  <?php if ($u = foto_url($v['foto'] ?? null)): ?><img class="foto-kecil" src="<?= e($u) ?>" alt=""><?php endif; ?>
+  <input type="file" name="foto" accept="image/jpeg,image/png,image/webp">
+  <?php if (isset($err['foto'])): ?><div class="err-text"><?= e($err['foto']) ?></div><?php endif; ?>
+  <div class="form-aksi"><button class="btn"><?= e($label) ?></button><a class="btn abu" href="index.php">Batal</a></div>
+</form>
+<?php }
