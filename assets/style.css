@@ -143,3 +143,61 @@ textarea{resize:vertical}
 .stok-baris{display:flex;justify-content:space-between;font-size:13px;margin-top:10px}
 .s-ok{background:var(--teal)}.s-warn{background:var(--kuning)}.s-bad{background:var(--pink)}
 .produk-aksi{display:flex;gap:8px;margin-top:auto;padding-top:14px}.produk-aksi form{display:inline}
+
+/* login admin */
+.halaman-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 12% 8%,#cfe0ff,transparent 42%),radial-gradient(circle at 92% 92%,#c6f3ea,transparent 42%),var(--latar)}
+.login-wrap{width:100%;max-width:1040px;min-height:580px;display:grid;grid-template-columns:1.05fr .95fr;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 4px 8px rgba(15,27,61,.06),0 34px 80px rgba(15,27,61,.22)}
+.login-seni{position:relative;background:#0f1b3d;overflow:hidden}
+.seni-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seni-teks{position:relative;z-index:2;padding:30px 34px;color:#fff}
+.seni-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:16px}
+.seni-teks h2{margin:0;font-size:26px;line-height:1.25;font-weight:800;max-width:300px}
+.login-kartu{display:flex;flex-direction:column;justify-content:center;padding:44px 46px;color:#fff;background:linear-gradient(160deg,#2f6fe4 0%,#1659d6 45%,#0f3d9e 100%)}
+.login-logo{display:none}
+.login-kartu h1{margin:0 0 8px;font-size:27px;font-weight:800;text-align:center}
+.login-sub{margin:0 0 26px;text-align:center;color:rgba(255,255,255,.78);font-size:13.5px}
+.login-err{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;margin-bottom:16px;text-align:center}
+.login-field{position:relative;margin-bottom:14px}
+.login-field>svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--biru);pointer-events:none}
+.login-field input{width:100%;padding:14px 48px 14px 46px;border:2px solid transparent;border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-weight:600;box-shadow:0 6px 16px rgba(8,25,76,.2)}
+.login-field input::placeholder{color:#8a95ad;font-weight:500}
+.login-field input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(20,184,166,.3)}
+.login-mata{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#6f7b96;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.login-mata:hover{background:#eef3fb;color:var(--biru)}
+.login-btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 22px rgba(8,25,76,.35);transition:transform .15s,background .15s}
+.login-btn:hover{background:#0a1430;transform:translateY(-1px)}
+.login-kaki{margin-top:28px;text-align:center;color:rgba(255,255,255,.65);font-size:12px}
+@media (max-width:820px){.login-wrap{grid-template-columns:1fr;min-height:0}.login-seni{height:230px}.seni-teks{padding:20px 24px}.seni-teks h2{display:none}.seni-logo{margin-bottom:8px}.login-kartu{padding:32px 26px}}
+.form-keluar{display:inline;margin:0}
+.btn-keluar{border:1px solid var(--garis);background:#fff;color:var(--merah);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.btn-keluar:hover{background:#fde8ec}
+
+/* dropdown status pengiriman di daftar */
+.form-status{margin:0}
+.pilih-status{width:auto;min-width:150px;padding:6px 30px 6px 12px;border-radius:999px;font-weight:700;font-size:12.5px;cursor:pointer;border:1px solid transparent}
+.pilih-status.ok{background-color:#e3f6ee;color:var(--hijau)}.pilih-status.warn{background-color:#fff3dc;color:var(--oranye)}.pilih-status.bad{background-color:#fde8ec;color:var(--merah)}
+
+/* dropdown kustom (assets/dropdown.js mengganti tampilan semua <select>) */
+.dd{position:relative;width:100%}
+.dd>select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;bottom:0}
+.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 14px;border:1px solid #cfd7e6;border-radius:12px;background:#fff;color:var(--teks);font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:#9db4e8}
+.dd.buka .dd-btn,.dd-btn:focus-visible{outline:none;border-color:var(--biru);box-shadow:0 0 0 4px var(--biru-muda)}
+.dd-teks{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-teks.dd-kosong{color:var(--lembut)}
+.dd-panah{flex:none;width:18px;height:18px;color:var(--lembut);transition:transform .2s}
+.dd.buka .dd-panah{transform:rotate(180deg);color:var(--biru)}
+.dd-daftar{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;min-width:100%;max-height:272px;overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--garis);border-radius:14px;box-shadow:0 18px 44px rgba(15,27,61,.2);display:none}
+.dd.buka .dd-daftar{display:block;animation:ddMuncul .14s ease-out}
+.dd.atas .dd-daftar{top:auto;bottom:calc(100% + 6px)}
+.dd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;color:#26324f;font-weight:500}
+.dd-item:hover,.dd-item.sorot{background:var(--biru-muda);color:var(--biru)}
+.dd-item.pilih{font-weight:700;color:var(--biru)}
+.dd-item.pilih::after{content:"";width:16px;height:16px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231659d6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.dd-item.mati{opacity:.45;cursor:not-allowed}
+.dd-daftar::-webkit-scrollbar{width:8px}.dd-daftar::-webkit-scrollbar-thumb{background:#d4dcec;border-radius:8px}
+@keyframes ddMuncul{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dd.pilih-status{width:auto;min-width:160px}
+.dd-btn.pilih-status{padding:6px 12px;border-radius:999px;font-weight:700;font-size:12.5px;border-color:transparent}
+.dd-btn.pilih-status.ok{background:#e3f6ee;color:var(--hijau)}.dd-btn.pilih-status.warn{background:#fff3dc;color:var(--oranye)}.dd-btn.pilih-status.bad{background:#fde8ec;color:var(--merah)}
+.dd-btn.pilih-status .dd-panah{color:inherit}

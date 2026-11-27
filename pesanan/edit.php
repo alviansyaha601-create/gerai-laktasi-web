@@ -14,7 +14,8 @@ $v = ['status_pesanan' => $p['status_pesanan'], 'potongan_voucher' => (string)(i
 $err = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
-    if (!in_array($v['status_pesanan'], STATUS_PESANAN, true)) $err['status_pesanan'] = 'Status pesanan tidak valid.';
+    if (!in_array($v['status_pesanan'], status_boleh($p['status_pesanan']), true)) $err['status_pesanan'] = 'Perubahan status tidak sesuai alur (Diproses, Dikemas, Dikirim, Selesai).';
+    elseif (in_array($v['status_pesanan'], ['Dikirim', 'Selesai'], true) && $v['pengiriman_id'] === '') $err['status_pesanan'] = 'Pilih pengiriman (nomor resi) dulu sebelum status Dikirim atau Selesai.';
     if ($batal && $v['status_pesanan'] !== 'Dibatalkan') $err['status_pesanan'] = 'Pesanan yang sudah dibatalkan tidak bisa diaktifkan lagi (stok sudah dikembalikan). Buat pesanan baru.';
     if (!ctype_digit($v['potongan_voucher'])) $err['potongan_voucher'] = 'Voucher harus angka bulat >= 0.';
     elseif ((int)$v['potongan_voucher'] > (int)$p['total_pesanan']) $err['potongan_voucher'] = 'Voucher tidak boleh melebihi total (' . rupiah($p['total_pesanan']) . ').';
@@ -44,7 +45,7 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
 <form method="post" class="card form-card">
   <div class="muted">Total pesanan: <b><?= rupiah($p['total_pesanan']) ?></b> (item tidak bisa diubah dari halaman ini)</div>
   <label>Status pesanan</label>
-  <select name="status_pesanan"><?php foreach (STATUS_PESANAN as $s): ?><option <?= $v['status_pesanan'] === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
+  <select name="status_pesanan"><?php foreach (status_boleh($p['status_pesanan']) as $s): ?><option <?= $v['status_pesanan'] === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
   <?php if (isset($err['status_pesanan'])): ?><div class="err-text"><?= e($err['status_pesanan']) ?></div><?php endif; ?>
   <label>Potongan voucher (Rp)</label><input name="potongan_voucher" value="<?= e($v['potongan_voucher']) ?>" inputmode="numeric">
   <?php if (isset($err['potongan_voucher'])): ?><div class="err-text"><?= e($err['potongan_voucher']) ?></div><?php endif; ?>

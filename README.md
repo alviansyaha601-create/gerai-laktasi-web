@@ -15,6 +15,7 @@ Modul: Dashboard, Pesanan (multi-item), Produk, Pelanggan, Pengiriman.
 3. Salin folder proyek ke `C:\xampp\htdocs\GeraiLaktasi\`.
 4. Salin `config/config.example.php` menjadi `config/config.php`, lalu isi password PostgreSQL milik sendiri.
 5. Nyalakan Apache di XAMPP, lalu buka `http://localhost/GeraiLaktasi/`.
+6. Masuk dengan akun admin bawaan: username `admin`, password `admin123` (bisa diganti lewat `admin_user` dan `admin_pass` di `config/config.php`).
 
 ## Aturan kerja kelompok
 - Skema database tidak boleh diubah (ikut Fase 3).

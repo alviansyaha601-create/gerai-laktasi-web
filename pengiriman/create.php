@@ -3,9 +3,10 @@ $base = '../'; $judul = 'Tambah Pengiriman'; $menu_aktif = 'pengiriman/index.php
 require __DIR__ . '/../config/db.php';
 require __DIR__ . '/../includes/helpers.php';
 require __DIR__ . '/_form.php';
-$v = ['nomor_resi' => '', 'nama_ekspedisi' => '', 'tanggal_kirim' => date('Y-m-d'), 'status_pengiriman' => 'Dikemas']; $err = [];
+$v = ['nomor_resi' => '', 'nama_ekspedisi' => '', 'tanggal_kirim' => date('Y-m-d')]; $err = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
+    $v['status_pengiriman'] = 'Dikemas';
     $err = validasi_pengiriman($v);
     if (!$err) {
         try {

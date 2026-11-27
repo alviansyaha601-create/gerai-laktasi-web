@@ -12,6 +12,9 @@ $menu = [
   'produk/index.php'     => ['Produk',     'produk'],
   'pelanggan/index.php'  => ['Pelanggan',  'pelanggan'],
   'pengiriman/index.php' => ['Pengiriman', 'pengiriman'],
+  // Aktifkan setelah kelompok sepakat:
+  // 'retur/index.php'      => ['Retur',      'retur'],
+  // 'klaim/index.php'      => ['Klaim',      'klaim'],
 ];
 $badge_pesanan = 0;
 if (isset($pdo)) {
@@ -49,7 +52,8 @@ if (isset($pdo)) {
       <label for="navtoggle" class="hamburger"><?= ikon('menu', 22) ?></label>
       <div class="topbar-kanan">
         <span class="muted"><?= date('d-m-Y') ?></span>
-        <span class="avatar">AD</span><span class="peran">Admin</span>
+        <span class="avatar"><?= e(strtoupper(substr($_SESSION['admin'] ?? 'AD', 0, 2))) ?></span><span class="peran"><?= e($_SESSION['admin'] ?? 'Admin') ?></span>
+        <form method="post" action="<?= $base ?>logout.php" class="form-keluar"><button class="btn-keluar" title="Keluar dari akun">Keluar</button></form>
       </div>
     </header>
     <main class="konten">

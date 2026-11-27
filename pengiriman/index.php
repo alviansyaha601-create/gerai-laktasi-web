@@ -24,9 +24,11 @@ judul_halaman('Pengiriman', '<a class="btn" href="create.php">' . ikon('plus', 1
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr><td><b><?= e($r['pengiriman_id']) ?></b></td><td><?= e($r['nomor_resi']) ?></td><td><?= e($r['nama_ekspedisi']) ?></td>
-        <td><?= e(date('d-m-Y', strtotime($r['tanggal_kirim']))) ?></td><td><?= badge($r['status_pengiriman']) ?></td><td><?= e($r['pesanan_terkait']) ?></td>
-        <td class="aksi"><a class="btn kecil edit" href="edit.php?id=<?= e($r['pengiriman_id']) ?>"><?= ikon('edit', 14) ?> Edit</a>
-          <form method="post" action="delete.php" onsubmit="return confirm('Hapus pengiriman <?= e($r['pengiriman_id']) ?>? Pesanan terkait jadi belum punya pengiriman.')"><input type="hidden" name="id" value="<?= e($r['pengiriman_id']) ?>"><button class="btn kecil hapus"><?= ikon('hapus', 14) ?> Hapus</button></form></td></tr>
+        <td><?= e(date('d-m-Y', strtotime($r['tanggal_kirim']))) ?></td><td><form method="post" action="status.php" class="form-status"><input type="hidden" name="id" value="<?= e($r['pengiriman_id']) ?>">
+          <select name="status" class="pilih-status <?= $r['status_pengiriman'] === 'Terkirim' ? 'ok' : ($r['status_pengiriman'] === 'Gagal' ? 'bad' : 'warn') ?>" onchange="this.form.submit()" title="Ubah status pengiriman">
+            <?php foreach (STATUS_KIRIM as $sk): ?><option <?= $r['status_pengiriman'] === $sk ? 'selected' : '' ?>><?= e($sk) ?></option><?php endforeach; ?>
+          </select></form></td><td><?= e($r['pesanan_terkait']) ?></td>
+        <td class="aksi"><form method="post" action="delete.php" onsubmit="return confirm('Hapus pengiriman <?= e($r['pengiriman_id']) ?>? Pesanan terkait jadi belum punya pengiriman.')"><input type="hidden" name="id" value="<?= e($r['pengiriman_id']) ?>"><button class="btn kecil hapus"><?= ikon('hapus', 14) ?> Hapus</button></form></td></tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="7" class="kosong">Tidak ada data.</td></tr><?php endif; ?>
     </tbody></table></div>
 </div>

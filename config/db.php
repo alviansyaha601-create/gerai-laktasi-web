@@ -5,6 +5,8 @@ if (!file_exists($cfgFile)) {
     die('config/config.php belum ada. Salin config/config.example.php menjadi config/config.php lalu isi password.');
 }
 $cfg = require $cfgFile;
+require_once __DIR__ . '/../includes/auth.php';
+require_login(); // semua halaman wajib login admin
 try {
     $pdo = new PDO(
         "pgsql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['dbname']}",

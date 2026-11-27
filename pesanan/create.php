@@ -10,7 +10,7 @@ $pelanggan = $pdo->query('SELECT pelanggan_id, pelanggan_nama FROM pelanggan ORD
 $saluran   = $pdo->query('SELECT saluran_id, saluran_nama FROM saluran ORDER BY saluran_nama')->fetchAll();
 $produk    = $pdo->query('SELECT sku, produk_nama, harga_jual, jumlah_stok FROM produk ORDER BY produk_nama')->fetchAll();
 
-$v = ['pelanggan_id' => '', 'saluran_id' => '', 'potongan_voucher' => '0', 'pengiriman_id' => '', 'status_pembayaran' => 'Belum Terkonfirmasi', 'tanggal_pembayaran' => '', 'metode_pembayaran' => ''];
+$v = ['pelanggan_id' => '', 'saluran_id' => '', 'potongan_voucher' => '0'];
 $baris = [['sku' => '', 'qty' => '1', 'bonus' => '0']];
 $err = [];
 
@@ -26,7 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($v['pelanggan_id'] === '') $err['pelanggan_id'] = 'Pilih pelanggan.';
     if ($v['saluran_id'] === '')   $err['saluran_id']   = 'Pilih saluran.';
     if (!ctype_digit($v['potongan_voucher'])) $err['potongan_voucher'] = 'Voucher harus angka bulat >= 0.';
-    $err += validasi_pembayaran($v);
 
     // gabungkan SKU yang dipilih dua kali
     $item = [];
@@ -55,10 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($voucher > $total) throw new RuntimeException('Potongan voucher tidak boleh melebihi total pesanan (' . rupiah($total) . ').');
 
             $id = next_id($pdo, 'pesanan', 'pesanan_id', 'PS');
-            $pdo->prepare('INSERT INTO pesanan (pesanan_id, total_pesanan, potongan_voucher, pelanggan_id, saluran_id, pengiriman_id, tanggal_pembayaran, metode_pembayaran, jumlah_pembayaran, status_pembayaran)
-                           VALUES (?,?,?,?,?,?,?,?,?,?)')
-                ->execute([$id, $total, $voucher, $v['pelanggan_id'], $v['saluran_id'], $v['pengiriman_id'] ?: null,
-                           $v['tanggal_pembayaran'] ?: null, $v['metode_pembayaran'] ?: null, jumlah_bayar($v, $total, $voucher), $v['status_pembayaran']]);
+            $pdo->prepare('INSERT INTO pesanan (pesanan_id, total_pesanan, potongan_voucher, pelanggan_id, saluran_id)
+                           VALUES (?,?,?,?,?)')
+                ->execute([$id, $total, $voucher, $v['pelanggan_id'], $v['saluran_id']]);
             foreach ($detail as [$sku, $qty, $harga, $sub, $bonus]) {
                 $did = next_id($pdo, 'detail_pesanan', 'detail_pesanan_id', 'DP');
                 $pdo->prepare('INSERT INTO detail_pesanan VALUES (?,?,?,?,?,?,?)')->execute([$did, $id, $sku, $qty, $harga, $sub, $bonus]);
@@ -87,11 +85,11 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
     <label>Potongan voucher (Rp)</label>
     <input name="potongan_voucher" id="voucher" value="<?= e($v['potongan_voucher']) ?>" inputmode="numeric">
     <?php if (isset($err['potongan_voucher'])): ?><div class="err-text"><?= e($err['potongan_voucher']) ?></div><?php endif; ?>
-    <label>Pengiriman (opsional)</label>
-    <select name="pengiriman_id"><?php opsi_pengiriman($pdo, $v['pengiriman_id'] ?: null); ?></select>
   </div>
-  <div class="card"><h2>Pembayaran</h2>
-    <?php bagian_pembayaran($v, $err); ?>
+  <div class="card"><h2>Ringkasan</h2>
+    <div class="mini"><span>Status pesanan awal</span><b><?= badge('Diproses') ?></b></div>
+    <div class="mini"><span>Status pembayaran awal</span><b><?= badge('Belum Terkonfirmasi') ?></b></div>
+    <p class="muted" style="margin:10px 0 0">Pembayaran dan pengiriman dicatat setelah pesanan dibuat, lewat tombol Edit di daftar pesanan.</p>
     <div class="total-box">
       <div><span>Total pesanan</span><b id="t-total">Rp 0</b></div>
       <div><span>Potongan voucher</span><b id="t-voucher">Rp 0</b></div>

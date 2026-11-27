@@ -5,6 +5,19 @@ const METODE_BAYAR = ['ShopeePay', 'TikTok Pay', 'Transfer BCA', 'QRIS'];
 const STATUS_BAYAR = ['Lunas', 'Belum Terkonfirmasi', 'Gagal'];
 const STATUS_PESANAN = ['Diproses', 'Dikemas', 'Dikirim', 'Selesai', 'Dibatalkan'];
 
+// Alur status pesanan: Diproses -> Dikemas -> Dikirim -> Selesai. Dibatalkan hanya sebelum dikirim.
+// Mengembalikan status yang boleh dipilih dari status sekarang (tidak boleh loncat atau mundur).
+function status_boleh(string $sekarang): array {
+    $alur = ['Diproses', 'Dikemas', 'Dikirim', 'Selesai'];
+    if ($sekarang === 'Dibatalkan') return ['Dibatalkan'];
+    $i = array_search($sekarang, $alur, true);
+    if ($i === false) return [$sekarang];
+    $o = [$sekarang];
+    if (isset($alur[$i + 1])) $o[] = $alur[$i + 1];
+    if ($i <= 1) $o[] = 'Dibatalkan';
+    return $o;
+}
+
 function validasi_pembayaran(array $in): array {
     $err = [];
     if (!in_array($in['status_pembayaran'], STATUS_BAYAR, true)) $err['status_pembayaran'] = 'Status pembayaran tidak valid.';
@@ -39,6 +52,6 @@ function opsi_pengiriman(PDO $pdo, ?string $dipilih): void {
     echo '<option value="">- belum ada pengiriman -</option>';
     foreach ($pdo->query('SELECT pengiriman_id, nama_ekspedisi, nomor_resi, status_pengiriman FROM pengiriman ORDER BY pengiriman_id') as $p) {
         $sel = $dipilih === $p['pengiriman_id'] ? 'selected' : '';
-        echo '<option value="' . e($p['pengiriman_id']) . '" ' . $sel . '>' . e("{$p['pengiriman_id']} · {$p['nama_ekspedisi']} · {$p['nomor_resi']} ({$p['status_pengiriman']})") . '</option>';
+        echo '<option value="' . e($p['pengiriman_id']) . '" ' . $sel . '>' . e("{$p['pengiriman_id']} · {$p['nama_ekspedisi']} · {$p['nomor_resi']}") . '</option>';
     }
 }
