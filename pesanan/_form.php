@@ -36,9 +36,6 @@ function jumlah_bayar(array $in, int $total, int $voucher) {
 }
 
 function bagian_pembayaran(array $v, array $err): void { ?>
-  <label>Status pembayaran</label>
-  <select name="status_pembayaran"><?php foreach (STATUS_BAYAR as $s): ?><option <?= ($v['status_pembayaran'] ?? '') === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
-  <?php if (isset($err['status_pembayaran'])): ?><div class="err-text"><?= e($err['status_pembayaran']) ?></div><?php endif; ?>
   <div class="dua-kolom">
     <div><label>Tanggal pembayaran</label><input type="date" name="tanggal_pembayaran" value="<?= e($v['tanggal_pembayaran'] ?? '') ?>">
       <?php if (isset($err['tanggal_pembayaran'])): ?><div class="err-text"><?= e($err['tanggal_pembayaran']) ?></div><?php endif; ?></div>

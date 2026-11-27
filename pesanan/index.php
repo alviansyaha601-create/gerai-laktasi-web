@@ -4,6 +4,18 @@ $base = '../'; $judul = 'Pesanan'; $menu_aktif = 'pesanan/index.php';
 require __DIR__ . '/../config/db.php';
 require __DIR__ . '/../layout/header.php';
 require __DIR__ . '/_form.php';
+
+// Dropdown status di tabel: langsung tersimpan lewat status.php saat dipilih.
+function kotak_status(string $id, string $jenis, string $sekarang, array $pilihan): void {
+    $warna = in_array($sekarang, ['Lunas', 'Selesai'], true) ? 'ok' : (in_array($sekarang, ['Gagal', 'Dibatalkan'], true) ? 'bad' : 'warn');
+    $js = $jenis === 'pesanan'
+        ? "if(this.value==='Dibatalkan'&&!confirm('Batalkan pesanan $id? Stok produk akan dikembalikan.')){location.reload();return;}this.form.submit()"
+        : 'this.form.submit()';
+    echo '<form method="post" action="status.php" class="form-status"><input type="hidden" name="id" value="' . e($id) . '"><input type="hidden" name="jenis" value="' . e($jenis) . '">';
+    echo '<select name="nilai" class="pilih-status ' . $warna . '" onchange="' . e($js) . '" title="Ubah status">';
+    foreach ($pilihan as $o) echo '<option ' . ($o === $sekarang ? 'selected' : '') . '>' . e($o) . '</option>';
+    echo '</select></form>';
+}
 $cari = trim($_GET['cari'] ?? ''); $status = $_GET['status'] ?? '';
 $sql = "SELECT ps.*, pl.pelanggan_nama, sl.saluran_nama FROM pesanan ps
         JOIN pelanggan pl ON pl.pelanggan_id = ps.pelanggan_id JOIN saluran sl ON sl.saluran_id = ps.saluran_id
@@ -31,9 +43,9 @@ judul_halaman('Pesanan', '<a class="btn" href="create.php">' . ikon('plus', 16) 
         <td><?= e($r['pelanggan_nama']) ?></td><td><?= e($r['saluran_nama']) ?></td>
         <td class="angka"><?= rupiah($r['total_pesanan']) ?></td>
         <td class="angka"><?= $r['jumlah_pembayaran'] === null ? '-' : rupiah($r['jumlah_pembayaran']) ?></td>
-        <td><?= badge($r['status_pesanan']) ?></td><td><?= badge($r['status_pembayaran']) ?></td>
+        <td><?php kotak_status($r['pesanan_id'], 'pesanan', $r['status_pesanan'], status_boleh($r['status_pesanan'])); ?></td>
+        <td><?php kotak_status($r['pesanan_id'], 'bayar', $r['status_pembayaran'], STATUS_BAYAR); ?></td>
         <td class="aksi">
-          <a class="btn kecil edit" href="detail.php?id=<?= e($r['pesanan_id']) ?>">Detail</a>
           <a class="btn kecil edit" href="edit.php?id=<?= e($r['pesanan_id']) ?>"><?= ikon('edit', 14) ?> Edit</a>
           <form method="post" action="delete.php" onsubmit="return confirm('Hapus pesanan <?= e($r['pesanan_id']) ?>? Stok produk akan dikembalikan.')"><input type="hidden" name="id" value="<?= e($r['pesanan_id']) ?>"><button class="btn kecil hapus"><?= ikon('hapus', 14) ?> Hapus</button></form>
         </td>
