@@ -47,6 +47,14 @@ function dalam_transaksi(PDO $pdo, callable $fn, int $maks = 4) {
 function tagihan(array $p): int { return (int)$p['total_pesanan'] - (int)$p['potongan_voucher']; }
 function dibayar(array $p): int { return $p['status_pembayaran'] === 'Lunas' ? (int)$p['jumlah_pembayaran'] : 0; }
 
+// Bantuan form: pesan error di bawah isian, daftar <option>, validasi tanggal (YYYY-MM-DD).
+function err_t(array $err, string $k): void { if (isset($err[$k])) echo '<div class="err-text">' . e($err[$k]) . '</div>'; }
+function opsi(array $daftar, string $dipilih): void { foreach ($daftar as $o) echo '<option ' . ($o === $dipilih ? 'selected' : '') . '>' . e($o) . '</option>'; }
+function tanggal_ok(string $t, bool $boleh_depan = false): bool {
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $t, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) return false;
+    return $boleh_depan || $t <= date('Y-m-d');
+}
+
 // Pesan ramah untuk pelanggaran constraint PostgreSQL (SQLSTATE).
 function db_error_message(PDOException $e): string {
     switch ($e->getCode()) {
@@ -80,6 +88,9 @@ function ikon(string $nama, int $ukuran = 18): string {
       'pengiriman'=> '<path d="M1 4h13v12H1z"/><path d="M14 8h4l4 4v4h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
       'retur'     => '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
       'klaim'     => '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+      'pengadaan' => '<path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/><path d="M6 3l2 2 4-4" transform="translate(0 1)"/>',
+      'supplier'  => '<path d="M3 21V9l6-4v16"/><path d="M9 21V11l6-3v13"/><path d="M15 21V13l6-2v10z"/>',
+      'forwarder' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
       'uang'      => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
       'refresh'   => '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
       'plus'      => '<path d="M12 5v14M5 12h14"/>',

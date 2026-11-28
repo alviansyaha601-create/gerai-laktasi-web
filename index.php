@@ -28,6 +28,7 @@ $stok_habis_n = $pdo->query('SELECT COUNT(*) FROM produk WHERE jumlah_stok = 0')
 $q_proses  = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status_pesanan = 'Diproses'")->fetchColumn();
 $q_kemas   = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status_pesanan = 'Dikemas'")->fetchColumn();
 $q_kirim   = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status_pesanan = 'Dikirim'")->fetchColumn();
+$q_retur   = $pdo->query("SELECT COUNT(*) FROM retur WHERE status_retur = 'Diajukan'")->fetchColumn();
 
 // ---- Tren penjualan per tanggal pesan (garis)
 $tren = $pdo->query("SELECT TO_CHAR(waktu_pesanan,'DD-MM') AS tgl, SUM(total_pesanan - potongan_voucher) AS total
@@ -110,6 +111,7 @@ $warna = ['#0f1b3d', '#1659d6', '#14b8a6', '#f5c518', '#f43f5e'];
   <a class="antrean-item" href="pesanan/index.php?status=Diproses"><b><?= e($q_proses) ?></b><span>Perlu dikemas</span></a>
   <a class="antrean-item" href="pesanan/index.php?status=Dikemas"><b><?= e($q_kemas) ?></b><span>Siap diserahkan ke kurir</span></a>
   <a class="antrean-item" href="pesanan/index.php?status=Dikirim"><b><?= e($q_kirim) ?></b><span>Dalam pengiriman</span></a>
+  <a class="antrean-item" href="retur/index.php?status=Diajukan"><b><?= e($q_retur) ?></b><span>Retur perlu diperiksa</span></a>
   <a class="antrean-item" href="pesanan/index.php?bayar=Belum+Terkonfirmasi"><b><?= e($belum_konfirm) ?></b><span>Pembayaran perlu dikonfirmasi</span></a>
 </div>
 

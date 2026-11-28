@@ -12,7 +12,7 @@ $st = $pdo->prepare('SELECT ps.*, pl.pelanggan_nama, pl.pelanggan_nomor_hp, pl.p
     LEFT JOIN pengiriman pg ON pg.pengiriman_id = ps.pengiriman_id WHERE ps.pesanan_id = ?');
 $st->execute([$id]); $p = $st->fetch();
 if (!$p) { flash('err', 'Pesanan tidak ditemukan.'); redirect('index.php'); }
-$it = $pdo->prepare('SELECT d.*, pr.produk_nama FROM detail_pesanan d JOIN produk pr ON pr.sku = d.sku WHERE d.pesanan_id = ? ORDER BY d.detail_pesanan_id');
+$it = $pdo->prepare('SELECT d.*, pr.produk_nama, r.retur_id, r.status_retur FROM detail_pesanan d JOIN produk pr ON pr.sku = d.sku LEFT JOIN retur r ON r.detail_pesanan_id = d.detail_pesanan_id WHERE d.pesanan_id = ? ORDER BY d.detail_pesanan_id');
 $it->execute([$id]); $items = $it->fetchAll();
 $tagihan = tagihan($p); $terbayar = dibayar($p); $sisa = $p['status_pesanan'] === 'Dibatalkan' ? 0 : $tagihan - $terbayar;
 $bisaDibayar = $p['status_pesanan'] !== 'Dibatalkan' && $p['status_pembayaran'] !== 'Lunas';
@@ -111,12 +111,15 @@ $f = function (string $aksi, string $label, string $kelas = '', string $konfirma
 </div>
 <div class="card"><h2>Item Pesanan</h2>
   <div class="tabel-scroll"><table class="tabel">
-    <thead><tr><th>ID Detail</th><th>SKU</th><th>Produk</th><th class="angka">Jumlah</th><th class="angka">Harga satuan</th><th class="angka">Subtotal</th><th>Bonus</th></tr></thead>
+    <thead><tr><th>ID Detail</th><th>SKU</th><th>Produk</th><th class="angka">Jumlah</th><th class="angka">Harga satuan</th><th class="angka">Subtotal</th><th>Bonus</th><th>Retur</th></tr></thead>
     <tbody>
     <?php foreach ($items as $d): ?>
       <tr><td><b><?= e($d['detail_pesanan_id']) ?></b></td><td><?= e($d['sku']) ?></td><td><?= e($d['produk_nama']) ?></td>
-        <td class="angka"><?= (int)$d['jumlah_barang'] ?></td><td class="angka"><?= rupiah($d['harga_satuan']) ?></td><td class="angka"><?= rupiah($d['subtotal']) ?></td><td><?= e($d['bonus_barang']) ?></td></tr>
-    <?php endforeach; if (!$items): ?><tr><td colspan="7" class="kosong">Belum ada item.</td></tr><?php endif; ?>
+        <td class="angka"><?= (int)$d['jumlah_barang'] ?></td><td class="angka"><?= rupiah($d['harga_satuan']) ?></td><td class="angka"><?= rupiah($d['subtotal']) ?></td><td><?= e($d['bonus_barang']) ?></td>
+        <td><?php if ($d['retur_id']): ?><a href="../retur/index.php?cari=<?= e($d['retur_id']) ?>"><?= e($d['retur_id']) ?></a> <?= badge($d['status_retur']) ?>
+          <?php elseif (in_array($p['status_pesanan'], ['Dikirim', 'Selesai'], true)): ?><a class="btn kecil edit" href="../retur/create.php?detail=<?= e($d['detail_pesanan_id']) ?>">Ajukan Retur</a>
+          <?php else: ?><span class="muted">-</span><?php endif; ?></td></tr>
+    <?php endforeach; if (!$items): ?><tr><td colspan="8" class="kosong">Belum ada item.</td></tr><?php endif; ?>
     </tbody></table></div>
 </div>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

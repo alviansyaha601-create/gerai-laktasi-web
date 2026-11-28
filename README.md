@@ -3,7 +3,16 @@
 Tugas Fase 4 Basis Data, Kelompok 6, Paralel 2, IPB.
 Aplikasi CRUD PHP + PostgreSQL untuk proses bisnis **Pemesanan Produk**.
 
-Modul: Dashboard, Pesanan (multi-item), Produk, Pelanggan, Pengiriman.
+Modul: Dashboard, Pesanan (multi-item), Pengiriman, Retur Pelanggan, Pengadaan (+ Terima Barang), Klaim Supplier, Produk, Pelanggan, Supplier, Forwarder.
+
+## Alur bisnis
+- **Pesanan**: Diproses → Dikemas → Dikirim → Selesai (atau Dibatalkan). Pembayaran dikonfirmasi dari Detail Pesanan dengan nominal sama dengan tagihan (total − voucher).
+- **Pengiriman** dibuat dari Detail Pesanan lewat "Serahkan ke Kurir" (satu pengiriman hanya untuk satu pelanggan). Pesanan baru bisa Selesai jika paket berstatus Terkirim.
+- **Stok** berkurang saat pesanan dibuat dan kembali hanya jika pesanan dibatalkan/dihapus sebelum dikirim.
+- **Retur Pelanggan**: diajukan dari Detail Pesanan (pesanan sudah dikirim). Saat diperiksa: Setuju + kondisi Baik → stok bertambah; Tukar Barang → stok pengganti berkurang; Tolak → stok tetap. Retur hanya bisa diperiksa sekali.
+- **Pengadaan**: Dipesan → Dalam Pengiriman → Terima Barang (satu kali). Barang layak masuk stok dan memperbarui harga beli terakhir; barang rusak otomatis menjadi Klaim Supplier. Total yang diterima kurang dari pesanan → "Diterima Sebagian".
+- **Klaim Supplier**: Diajukan → Diproses → Disetujui → Selesai (atau Ditolak). Stok barang pengganti bertambah satu kali saat Selesai.
+- Supplier berjenis Dalam Negeri (kota, NPWP 16 digit) atau Luar Negeri (negara, mata uang 3 huruf).
 
 ## Kebutuhan
 - XAMPP (Apache + PHP 8) dengan ekstensi `pdo_pgsql` aktif
