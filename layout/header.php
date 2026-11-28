@@ -6,11 +6,25 @@
 require_once __DIR__ . '/../includes/helpers.php';
 $base  = $base ?? '../';
 $aktif = $menu_aktif ?? '';
-$menu = [   // [judul bagian => [url => [label, ikon]]]
-  ''          => ['index.php' => ['Dashboard', 'dashboard']],
-  'Penjualan' => ['pesanan/index.php' => ['Pesanan', 'pesanan'], 'pengiriman/index.php' => ['Pengiriman', 'pengiriman'], 'retur/index.php' => ['Retur Pelanggan', 'retur']],
-  'Pengadaan' => ['pengadaan/index.php' => ['Pengadaan', 'pengadaan'], 'klaim/index.php' => ['Klaim Supplier', 'klaim']],
-  'Data Referensi' => ['produk/index.php' => ['Produk', 'produk'], 'pelanggan/index.php' => ['Pelanggan', 'pelanggan'], 'supplier/index.php' => ['Supplier', 'supplier'], 'forwarder/index.php' => ['Forwarder', 'forwarder']],
+// Susunan menu: ['judul', teks] = judul bagian, ['sub', teks] = sub-judul kecil, [url, label, ikon] = tautan.
+$menu = [
+  ['index.php', 'Dashboard', 'dashboard'],
+  ['judul', 'Pesanan'],
+  ['pesanan/index.php', 'Daftar Pesanan', 'pesanan'],
+  ['pengiriman/index.php', 'Pengiriman', 'pengiriman'],
+  ['retur/index.php', 'Retur Pelanggan', 'retur'],
+  ['judul', 'Produk & Stok'],
+  ['produk/index.php', 'Daftar Produk', 'produk'],
+  ['produk/riwayat.php', 'Riwayat Stok', 'stok'],
+  ['judul', 'Pengadaan'],
+  ['pengadaan/index.php', 'Daftar Pengadaan', 'pengadaan'],
+  ['klaim/index.php', 'Klaim Supplier', 'klaim'],
+  ['sub', 'Data Referensi'],
+  ['supplier/index.php', 'Supplier', 'supplier'],
+  ['forwarder/index.php', 'Forwarder', 'forwarder'],
+  ['judul', 'Lainnya'],
+  ['pelanggan/index.php', 'Pelanggan', 'pelanggan'],
+  ['laporan/index.php', 'Laporan', 'laporan'],
 ];
 $badge_pesanan = 0; $badge_retur = 0;
 if (isset($pdo)) {
@@ -36,15 +50,16 @@ if (isset($pdo)) {
   <aside class="sidebar">
     <a class="logo" href="<?= $base ?>index.php"><span class="logo-bulat"></span>Gerai Laktasi</a>
     <nav class="menu">
-      <?php foreach ($menu as $bagian => $daftar): ?>
-        <?php if ($bagian !== ''): ?><div class="menu-judul"><?= e($bagian) ?></div><?php endif; ?>
-        <?php foreach ($daftar as $url => [$label, $ik]): ?>
+      <?php foreach ($menu as $m): ?>
+        <?php if ($m[0] === 'judul'): ?><div class="menu-judul"><?= e($m[1]) ?></div>
+        <?php elseif ($m[0] === 'sub'): ?><div class="menu-sub"><?= e($m[1]) ?></div>
+        <?php else: [$url, $label, $ik] = $m; ?>
           <a href="<?= $base . $url ?>" class="<?= $aktif === $url ? 'aktif' : '' ?>">
             <?= ikon($ik) ?><span><?= e($label) ?></span>
             <?php if ($url === 'pesanan/index.php' && $badge_pesanan > 0): ?><em class="lencana"><?= $badge_pesanan ?></em><?php endif; ?>
             <?php if ($url === 'retur/index.php' && $badge_retur > 0): ?><em class="lencana"><?= $badge_retur ?></em><?php endif; ?>
           </a>
-        <?php endforeach; ?>
+        <?php endif; ?>
       <?php endforeach; ?>
     </nav>
   </aside>

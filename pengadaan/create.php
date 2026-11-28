@@ -2,15 +2,28 @@
 $base = '../'; $judul = 'Buat Pengadaan'; $menu_aktif = 'pengadaan/index.php';
 require __DIR__ . '/../config/db.php';
 require __DIR__ . '/../includes/pengadaan_aksi.php';
+require_once __DIR__ . '/../supplier/_form.php';
+require_once __DIR__ . '/../forwarder/_form.php';
 $supplier = $pdo->query('SELECT supplier_id, supplier_nama FROM supplier ORDER BY supplier_id')->fetchAll();
 $forwarder = $pdo->query('SELECT forwarder_id, forwarder_nama FROM forwarder ORDER BY forwarder_id')->fetchAll();
 $produk = $pdo->query('SELECT sku, produk_nama, harga_beli_terakhir, jumlah_stok FROM produk ORDER BY sku')->fetchAll();
 $v = ['supplier_id' => '', 'forwarder_id' => '', 'tanggal_pengadaan' => date('Y-m-d')]; $err = [];
+$sb = ['supplier_nama' => '', 'supplier_kontak' => '', 'jenis' => 'Dalam Negeri', 'kota' => '', 'npwp' => '', 'negara' => '', 'mata_uang' => ''];
+$fb = ['forwarder_nama' => '', 'forwarder_kontak' => ''];
+$supBaru = false; $fwdBaru = false;
 $baris = [['sku' => '', 'qty' => '1', 'harga' => '']];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
-    if (!in_array($v['supplier_id'], array_column($supplier, 'supplier_id'), true)) $err['supplier_id'] = 'Pilih supplier.';
-    if ($v['forwarder_id'] !== '' && !in_array($v['forwarder_id'], array_column($forwarder, 'forwarder_id'), true)) $err['forwarder_id'] = 'Forwarder tidak valid.';
+    $supBaru = isset($_POST['supplier_baru']); $fwdBaru = isset($_POST['forwarder_baru']);
+    if ($supBaru) {
+        foreach ($sb as $k => $_) $sb[$k] = trim($_POST['sb_' . $k] ?? '');
+        $sb['mata_uang'] = strtoupper($sb['mata_uang']);
+        foreach (validasi_supplier($sb) as $k => $m) $err['sb_' . $k] = $m;
+    } elseif (!in_array($v['supplier_id'], array_column($supplier, 'supplier_id'), true)) $err['supplier_id'] = 'Pilih supplier.';
+    if ($fwdBaru) {
+        foreach ($fb as $k => $_) $fb[$k] = trim($_POST['fb_' . $k] ?? '');
+        foreach (validasi_forwarder($fb) as $k => $m) $err['fb_' . $k] = $m;
+    } elseif ($v['forwarder_id'] !== '' && !in_array($v['forwarder_id'], array_column($forwarder, 'forwarder_id'), true)) $err['forwarder_id'] = 'Forwarder tidak valid.';
     if (!tanggal_ok($v['tanggal_pengadaan'])) $err['tanggal_pengadaan'] = 'Tanggal wajib diisi dan tidak boleh di masa depan.';
     $baris = []; $bersih = []; $skuAda = array_column($produk, 'sku');
     foreach (($_POST['sku'] ?? []) as $i => $sku) {
@@ -26,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$baris) $baris = [['sku' => '', 'qty' => '1', 'harga' => '']];
     if (!$bersih && !isset($err['item'])) $err['item'] = 'Tambahkan minimal satu produk.';
     if (!$err) {
-        [$ok, $hasil] = pengadaan_buat($pdo, $v['supplier_id'], $v['forwarder_id'] ?: null, $v['tanggal_pengadaan'], array_values($bersih));
+        [$ok, $hasil] = pengadaan_buat($pdo, $supBaru ? null : $v['supplier_id'], $fwdBaru ? null : ($v['forwarder_id'] ?: null), $v['tanggal_pengadaan'], array_values($bersih), $supBaru ? $sb : null, $fwdBaru ? $fb : null);
         if ($ok) { flash('ok', "Pengadaan $hasil dibuat (status Dipesan). Stok bertambah setelah barang diterima."); redirect("detail.php?id=$hasil"); }
         $err['umum'] = $hasil;
     }
@@ -38,15 +51,38 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
 <form method="post" class="form-lebar">
 <div class="grid g2">
   <div class="card"><h2>Data Pengadaan</h2>
-    <label>Supplier</label>
-    <select name="supplier_id"><option value="">- pilih supplier -</option><?php foreach ($supplier as $s): ?><option value="<?= e($s['supplier_id']) ?>" <?= $v['supplier_id'] === $s['supplier_id'] ? 'selected' : '' ?>><?= e($s['supplier_id'] . ' · ' . $s['supplier_nama']) ?></option><?php endforeach; ?></select><?php err_t($err, 'supplier_id'); ?>
-    <label>Forwarder <small class="muted">(opsional, untuk barang impor)</small></label>
-    <select name="forwarder_id"><option value="">- tanpa forwarder -</option><?php foreach ($forwarder as $f): ?><option value="<?= e($f['forwarder_id']) ?>" <?= $v['forwarder_id'] === $f['forwarder_id'] ? 'selected' : '' ?>><?= e($f['forwarder_id'] . ' · ' . $f['forwarder_nama']) ?></option><?php endforeach; ?></select><?php err_t($err, 'forwarder_id'); ?>
+    <div class="baris-pelanggan"><label style="margin:0">Supplier</label>
+      <label class="cek-baru"><input type="checkbox" name="supplier_baru" value="1" id="sup-baru" <?= $supBaru ? 'checked' : '' ?>> Supplier baru</label></div>
+    <div id="sup-lama">
+      <select name="supplier_id"><option value="">- pilih supplier -</option><?php foreach ($supplier as $s): ?><option value="<?= e($s['supplier_id']) ?>" <?= $v['supplier_id'] === $s['supplier_id'] ? 'selected' : '' ?>><?= e($s['supplier_id'] . ' · ' . $s['supplier_nama']) ?></option><?php endforeach; ?></select><?php err_t($err, 'supplier_id'); ?>
+    </div>
+    <div id="sup-form" class="kotak-form" style="margin-top:10px">
+      <label>Nama supplier</label><input name="sb_supplier_nama" value="<?= e($sb['supplier_nama']) ?>"><?php err_t($err, 'sb_supplier_nama'); ?>
+      <label>Kontak</label><input name="sb_supplier_kontak" value="<?= e($sb['supplier_kontak']) ?>" inputmode="numeric"><?php err_t($err, 'sb_supplier_kontak'); ?>
+      <label>Jenis supplier</label><select name="sb_jenis" id="sb-jenis"><?php opsi(JENIS_SUPPLIER, $sb['jenis']); ?></select>
+      <div id="sb-dn" class="dua-kolom">
+        <div><label>Kota</label><input name="sb_kota" value="<?= e($sb['kota']) ?>"><?php err_t($err, 'sb_kota'); ?></div>
+        <div><label>NPWP (16 digit)</label><input name="sb_npwp" value="<?= e($sb['npwp']) ?>" inputmode="numeric" maxlength="16"><?php err_t($err, 'sb_npwp'); ?></div>
+      </div>
+      <div id="sb-ln" class="dua-kolom">
+        <div><label>Negara</label><input name="sb_negara" value="<?= e($sb['negara']) ?>"><?php err_t($err, 'sb_negara'); ?></div>
+        <div><label>Mata uang (3 huruf)</label><input name="sb_mata_uang" value="<?= e($sb['mata_uang']) ?>" maxlength="3" style="text-transform:uppercase"><?php err_t($err, 'sb_mata_uang'); ?></div>
+      </div>
+    </div>
+    <div class="baris-pelanggan"><label style="margin:0">Forwarder <small class="muted">(opsional, untuk barang impor)</small></label>
+      <label class="cek-baru"><input type="checkbox" name="forwarder_baru" value="1" id="fwd-baru" <?= $fwdBaru ? 'checked' : '' ?>> Forwarder baru</label></div>
+    <div id="fwd-lama">
+      <select name="forwarder_id"><option value="">- tanpa forwarder -</option><?php foreach ($forwarder as $f): ?><option value="<?= e($f['forwarder_id']) ?>" <?= $v['forwarder_id'] === $f['forwarder_id'] ? 'selected' : '' ?>><?= e($f['forwarder_id'] . ' · ' . $f['forwarder_nama']) ?></option><?php endforeach; ?></select><?php err_t($err, 'forwarder_id'); ?>
+    </div>
+    <div id="fwd-form" class="kotak-form" style="margin-top:10px">
+      <label>Nama forwarder</label><input name="fb_forwarder_nama" value="<?= e($fb['forwarder_nama']) ?>"><?php err_t($err, 'fb_forwarder_nama'); ?>
+      <label>Kontak</label><input name="fb_forwarder_kontak" value="<?= e($fb['forwarder_kontak']) ?>" inputmode="numeric"><?php err_t($err, 'fb_forwarder_kontak'); ?>
+    </div>
     <label>Tanggal pengadaan</label><input type="date" name="tanggal_pengadaan" value="<?= e($v['tanggal_pengadaan']) ?>"><?php err_t($err, 'tanggal_pengadaan'); ?>
   </div>
   <div class="card"><h2>Ringkasan</h2>
     <div class="mini"><span>Status awal</span><b><?= badge('Dipesan') ?></b></div>
-    <p class="muted" style="margin:10px 0 0">Stok produk baru bertambah saat barang diterima lewat tombol "Terima Barang" di Detail Pengadaan.</p>
+    <p class="muted" style="margin:10px 0 0">Supplier atau forwarder baru ikut tersimpan bersama pengadaan (gagal satu, batal semua). Stok produk baru bertambah saat barang diterima lewat tombol "Terima Barang" di Detail Pengadaan.</p>
     <div class="total-box"><div class="besar"><span>Total pengadaan</span><b id="t-total">Rp 0</b></div></div>
   </div>
 </div>
@@ -71,6 +107,12 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
 </form>
 <script>
 (function () {
+  function pasang(cb, lama, baru) { var c = document.getElementById(cb), l = document.getElementById(lama), b = document.getElementById(baru);
+    function t() { l.style.display = c.checked ? 'none' : ''; b.style.display = c.checked ? '' : 'none'; } c.addEventListener('change', t); t(); }
+  pasang('sup-baru', 'sup-lama', 'sup-form'); pasang('fwd-baru', 'fwd-lama', 'fwd-form');
+  var sj = document.getElementById('sb-jenis');
+  function jenis() { var d = sj.value === 'Dalam Negeri'; document.getElementById('sb-dn').style.display = d ? '' : 'none'; document.getElementById('sb-ln').style.display = d ? 'none' : ''; }
+  sj.addEventListener('change', jenis); jenis();
   var wadah = document.getElementById('daftar-item'), rp = function (n) { return 'Rp ' + n.toLocaleString('id-ID'); };
   function hitung() {
     var total = 0;

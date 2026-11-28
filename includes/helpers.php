@@ -91,6 +91,7 @@ function ikon(string $nama, int $ukuran = 18): string {
       'pengadaan' => '<path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/><path d="M6 3l2 2 4-4" transform="translate(0 1)"/>',
       'supplier'  => '<path d="M3 21V9l6-4v16"/><path d="M9 21V11l6-3v13"/><path d="M15 21V13l6-2v10z"/>',
       'forwarder' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      'laporan'   => '<path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="11" width="3" height="6" rx=".6"/><rect x="12" y="7" width="3" height="10" rx=".6"/><rect x="17" y="13" width="3" height="4" rx=".6"/>',
       'uang'      => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
       'refresh'   => '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
       'plus'      => '<path d="M12 5v14M5 12h14"/>',

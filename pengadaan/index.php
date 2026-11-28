@@ -4,12 +4,15 @@ require __DIR__ . '/../config/db.php';
 require __DIR__ . '/../includes/pengadaan_aksi.php';
 require __DIR__ . '/../layout/header.php';
 $cari = trim($_GET['cari'] ?? ''); $status = $_GET['status'] ?? '';
+$dari = tanggal_ok($_GET['dari'] ?? '', true) ? $_GET['dari'] : ''; $sampai = tanggal_ok($_GET['sampai'] ?? '', true) ? $_GET['sampai'] : '';
 $sql = "SELECT p.*, s.supplier_nama, f.forwarder_nama,
         (SELECT COUNT(*) FROM detail_pengadaan d WHERE d.pengadaan_id = p.pengadaan_id) AS jml_item
         FROM pengadaan p JOIN supplier s ON s.supplier_id = p.supplier_id LEFT JOIN forwarder f ON f.forwarder_id = p.forwarder_id
         WHERE (p.pengadaan_id ILIKE :q OR s.supplier_nama ILIKE :q OR f.forwarder_nama ILIKE :q)";
 $par = [':q' => "%$cari%"];
 if (in_array($status, STATUS_PENGADAAN, true)) { $sql .= ' AND p.status_penerimaan = :s'; $par[':s'] = $status; }
+if ($dari !== '') { $sql .= ' AND p.tanggal_pengadaan >= :dari'; $par[':dari'] = $dari; }
+if ($sampai !== '') { $sql .= ' AND p.tanggal_pengadaan <= :sampai'; $par[':sampai'] = $sampai; }
 $st = $pdo->prepare($sql . ' ORDER BY p.pengadaan_id DESC'); $st->execute($par); $rows = $st->fetchAll();
 judul_halaman('Pengadaan', '<a class="btn" href="create.php">' . ikon('plus', 16) . ' Buat Pengadaan</a>');
 ?>
@@ -17,7 +20,8 @@ judul_halaman('Pengadaan', '<a class="btn" href="create.php">' . ikon('plus', 16
   <form method="get" class="cari-bar">
     <input name="cari" value="<?= e($cari) ?>" placeholder="Cari ID pengadaan, supplier, atau forwarder">
     <select name="status" style="max-width:190px"><option value="">Semua status</option><?php opsi(STATUS_PENGADAAN, $status); ?></select>
-    <button class="btn"><?= ikon('cari', 16) ?> Cari</button><?php if ($cari !== '' || $status !== ''): ?><a class="btn abu" href="index.php">Reset</a><?php endif; ?>
+    <?php if ($dari !== ''): ?><input type="hidden" name="dari" value="<?= e($dari) ?>"><?php endif; ?><?php if ($sampai !== ''): ?><input type="hidden" name="sampai" value="<?= e($sampai) ?>"><?php endif; ?>
+    <button class="btn"><?= ikon('cari', 16) ?> Cari</button><?php if ($cari !== '' || $status !== '' || $dari !== '' || $sampai !== ''): ?><a class="btn abu" href="index.php">Reset</a><?php endif; ?>
   </form>
   <div class="tabel-scroll"><table class="tabel rapat">
     <thead><tr><th>ID</th><th>Tanggal</th><th>Supplier</th><th>Forwarder</th><th class="angka">Item</th><th class="angka">Total</th><th>Status</th><th>Aksi</th></tr></thead>

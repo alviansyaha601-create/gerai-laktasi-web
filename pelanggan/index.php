@@ -15,8 +15,8 @@ judul_halaman('Pelanggan', '<a class="btn" href="create.php">' . ikon('plus', 16
     <thead><tr><th>ID</th><th>Nama</th><th>No HP</th><th>Alamat</th><th>Aksi</th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): ?>
-      <tr><td><b><?= e($r['pelanggan_id']) ?></b></td><td><?= e($r['pelanggan_nama']) ?></td><td><?= e($r['pelanggan_nomor_hp']) ?></td><td><?= e($r['pelanggan_alamat']) ?></td>
-        <td class="aksi"><a class="btn kecil edit" href="edit.php?id=<?= e($r['pelanggan_id']) ?>"><?= ikon('edit', 14) ?> Edit</a>
+      <tr><td><b><?= e($r['pelanggan_id']) ?></b></td><td><a href="detail.php?id=<?= e($r['pelanggan_id']) ?>"><?= e($r['pelanggan_nama']) ?></a></td><td><?= e($r['pelanggan_nomor_hp']) ?></td><td><?= e($r['pelanggan_alamat']) ?></td>
+        <td class="aksi"><a class="btn kecil edit" href="detail.php?id=<?= e($r['pelanggan_id']) ?>">Riwayat</a> <a class="btn kecil edit" href="edit.php?id=<?= e($r['pelanggan_id']) ?>"><?= ikon('edit', 14) ?> Edit</a>
           <form method="post" action="delete.php" onsubmit="return confirm('Hapus pelanggan <?= e($r['pelanggan_nama']) ?>?')"><input type="hidden" name="id" value="<?= e($r['pelanggan_id']) ?>"><button class="btn kecil hapus"><?= ikon('hapus', 14) ?> Hapus</button></form></td></tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="5" class="kosong">Tidak ada data.</td></tr><?php endif; ?>
     </tbody></table></div>

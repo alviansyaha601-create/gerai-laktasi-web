@@ -10,9 +10,20 @@ function pengadaan_kunci(PDO $pdo, string $id) {
 }
 
 // $baris = [['sku'=>, 'qty'=>, 'harga'=>], ...]  (sudah divalidasi bentuknya oleh pemanggil)
-function pengadaan_buat(PDO $pdo, string $supplier, ?string $forwarder, string $tanggal, array $baris): array {
+// $supBaru / $fwdBaru (opsional): data supplier/forwarder baru yang dibuat dalam transaksi yang sama (gagal satu, batal semua).
+function pengadaan_buat(PDO $pdo, ?string $supplier, ?string $forwarder, string $tanggal, array $baris, ?array $supBaru = null, ?array $fwdBaru = null): array {
     try {
-        $id = dalam_transaksi($pdo, function (PDO $pdo) use ($supplier, $forwarder, $tanggal, $baris) {
+        $id = dalam_transaksi($pdo, function (PDO $pdo) use ($supplier, $forwarder, $tanggal, $baris, $supBaru, $fwdBaru) {
+            if ($supBaru) {
+                $supplier = next_id($pdo, 'supplier', 'supplier_id', 'SUP');
+                $pdo->prepare('INSERT INTO supplier VALUES (?,?,?)')->execute([$supplier, $supBaru['supplier_nama'], $supBaru['supplier_kontak']]);
+                if ($supBaru['jenis'] === 'Dalam Negeri') $pdo->prepare('INSERT INTO dalam_negeri VALUES (?,?,?)')->execute([$supplier, $supBaru['kota'], $supBaru['npwp']]);
+                else $pdo->prepare('INSERT INTO luar_negeri VALUES (?,?,?)')->execute([$supplier, $supBaru['negara'], $supBaru['mata_uang']]);
+            }
+            if ($fwdBaru) {
+                $forwarder = next_id($pdo, 'forwarder', 'forwarder_id', 'FWD');
+                $pdo->prepare('INSERT INTO forwarder VALUES (?,?,?)')->execute([$forwarder, $fwdBaru['forwarder_nama'], $fwdBaru['forwarder_kontak']]);
+            }
             $total = 0;
             foreach ($baris as $b) $total += $b['qty'] * $b['harga'];
             $id = next_id($pdo, 'pengadaan', 'pengadaan_id', 'PGD');
@@ -24,7 +35,9 @@ function pengadaan_buat(PDO $pdo, string $supplier, ?string $forwarder, string $
             return $id;
         });
         return [true, $id];
-    } catch (PDOException $e) { return [false, db_error_message($e)]; }
+    } catch (PDOException $e) {
+        return [false, ($e->getCode() === '23505' && strpos($e->getMessage(), 'npwp') !== false) ? 'NPWP supplier baru sudah dipakai supplier lain.' : db_error_message($e)];
+    }
 }
 
 // Dipesan -> Dalam Pengiriman (barang sudah dikirim supplier/forwarder, belum diterima).

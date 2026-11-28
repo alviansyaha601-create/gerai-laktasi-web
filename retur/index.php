@@ -32,7 +32,7 @@ judul_halaman('Retur Pelanggan', '<a class="btn" href="create.php">' . ikon('plu
         <td><?= $s === 'Diajukan' ? '<span class="muted">belum diperiksa</span>' : badge($r['kondisi_barang']) ?></td>
         <td><?= e($r['jenis_penyelesaian']) ?></td><td><?= badge($s) ?></td>
         <td class="aksi">
-          <?php if ($s === 'Diajukan'): ?><a class="btn kecil edit" href="periksa.php?id=<?= e($r['retur_id']) ?>">Periksa</a><?php endif; ?>
+          <?php if ($s === 'Diajukan'): ?><a class="btn kecil edit" href="periksa.php?id=<?= e($r['retur_id']) ?>">Terima &amp; Periksa</a><?php endif; ?>
           <?php if ($s === 'Disetujui'): ?><form method="post" action="aksi.php" onsubmit="return confirm('Tandai retur <?= e($r['retur_id']) ?> selesai (refund/penggantian sudah diberikan)?')"><input type="hidden" name="id" value="<?= e($r['retur_id']) ?>"><input type="hidden" name="aksi" value="selesai"><button class="btn kecil edit">Selesaikan</button></form><?php endif; ?>
           <?php if (in_array($s, ['Diajukan', 'Ditolak'], true)): ?><form method="post" action="delete.php" onsubmit="return confirm('Hapus retur <?= e($r['retur_id']) ?>?')"><input type="hidden" name="id" value="<?= e($r['retur_id']) ?>"><button class="btn kecil hapus" title="Hapus"><?= ikon('hapus', 14) ?></button></form><?php endif; ?></td></tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="11" class="kosong">Tidak ada data retur.</td></tr><?php endif; ?>

@@ -1,6 +1,6 @@
 <?php
 // Terima & periksa barang retur: tentukan kondisi, lalu setujui atau tolak.
-$base = '../'; $judul = 'Periksa Retur'; $menu_aktif = 'retur/index.php';
+$base = '../'; $judul = 'Terima & Periksa Retur'; $menu_aktif = 'retur/index.php';
 require __DIR__ . '/../config/db.php';
 require __DIR__ . '/_form.php';
 $id = $_GET['id'] ?? '';
@@ -11,7 +11,7 @@ $st->execute([$id]); $r = $st->fetch();
 if (!$r) { flash('err', 'Retur tidak ditemukan.'); redirect('index.php'); }
 if ($r['status_retur'] !== 'Diajukan') { flash('err', "Retur $id sudah diperiksa (status {$r['status_retur']})."); redirect('index.php'); }
 require __DIR__ . '/../layout/header.php';
-judul_halaman("Periksa Retur $id", '<a class="btn abu" href="index.php">Kembali</a>');
+judul_halaman("Terima & Periksa Retur $id", '<a class="btn abu" href="index.php">Kembali</a>');
 ?>
 <div class="grid g2">
   <div class="card"><h2>Data Retur</h2>

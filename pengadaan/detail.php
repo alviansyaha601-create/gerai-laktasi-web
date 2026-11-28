@@ -72,7 +72,7 @@ judul_halaman('Pengadaan ' . $p['pengadaan_id'], '<a class="btn abu" href="index
     <?php foreach ($items as $d): ?>
       <tr><td><b><?= e($d['detail_pengadaan_id']) ?></b></td><td><?= e($d['sku']) ?></td><td><?= e($d['produk_nama']) ?></td>
         <td class="angka"><?= (int)$d['jumlah_barang'] ?></td><td class="angka"><?= rupiah($d['harga_beli']) ?></td><td class="angka"><?= rupiah($d['subtotal']) ?></td>
-        <td><?php if ($d['klaim_id']): ?><a href="../klaim/index.php?cari=<?= e($d['klaim_id']) ?>"><?= e($d['klaim_id']) ?></a> · <?= (int)$d['jumlah_rusak'] ?> rusak · <?= badge($d['status_klaim']) ?><?php else: ?><span class="muted">-</span><?php endif; ?></td></tr>
+        <td><?php if ($d['klaim_id']): ?><a href="../klaim/index.php?cari=<?= e($d['klaim_id']) ?>"><?= e($d['klaim_id']) ?></a> · <?= (int)$d['jumlah_rusak'] ?> rusak · <?= badge($d['status_klaim']) ?><?php elseif (!$belum): ?><a class="btn kecil edit" href="../klaim/ajukan.php?detail=<?= e($d['detail_pengadaan_id']) ?>">Ajukan Klaim</a><?php else: ?><span class="muted">-</span><?php endif; ?></td></tr>
     <?php endforeach; ?>
     </tbody></table></div>
 </div>

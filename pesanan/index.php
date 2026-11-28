@@ -17,12 +17,15 @@ function kotak_status(string $id, string $jenis, string $sekarang, array $piliha
     echo '</select></form>';
 }
 $cari = trim($_GET['cari'] ?? ''); $status = $_GET['status'] ?? ''; $bayar = $_GET['bayar'] ?? '';
+$dari = tanggal_ok($_GET['dari'] ?? '', true) ? $_GET['dari'] : ''; $sampai = tanggal_ok($_GET['sampai'] ?? '', true) ? $_GET['sampai'] : '';
 $sql = "SELECT ps.*, pl.pelanggan_nama, sl.saluran_nama FROM pesanan ps
         JOIN pelanggan pl ON pl.pelanggan_id = ps.pelanggan_id JOIN saluran sl ON sl.saluran_id = ps.saluran_id
         WHERE (ps.pesanan_id ILIKE :q OR pl.pelanggan_nama ILIKE :q)";
 $par = [':q' => "%$cari%"];
 if (in_array($status, STATUS_PESANAN, true)) { $sql .= ' AND ps.status_pesanan = :s'; $par[':s'] = $status; }
 if (in_array($bayar, STATUS_BAYAR, true)) { $sql .= " AND ps.status_pembayaran = :b AND ps.status_pesanan <> 'Dibatalkan'"; $par[':b'] = $bayar; }
+if ($dari !== '') { $sql .= ' AND ps.waktu_pesanan::date >= :dari'; $par[':dari'] = $dari; }
+if ($sampai !== '') { $sql .= ' AND ps.waktu_pesanan::date <= :sampai'; $par[':sampai'] = $sampai; }
 $st = $pdo->prepare($sql . ' ORDER BY ps.waktu_pesanan DESC, ps.pesanan_id DESC'); $st->execute($par);
 $rows = $st->fetchAll();
 judul_halaman('Pesanan', '<a class="btn" href="create.php">' . ikon('plus', 16) . ' Pesanan Baru</a>');
@@ -32,8 +35,9 @@ judul_halaman('Pesanan', '<a class="btn" href="create.php">' . ikon('plus', 16) 
     <input name="cari" value="<?= e($cari) ?>" placeholder="Cari ID pesanan atau nama pelanggan">
     <select name="status" style="max-width:180px"><option value="">Semua status</option><?php foreach (STATUS_PESANAN as $s): ?><option <?= $status === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
     <select name="bayar" style="max-width:200px"><option value="">Semua pembayaran</option><?php foreach (STATUS_BAYAR as $s): ?><option <?= $bayar === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
+    <?php if ($dari !== ''): ?><input type="hidden" name="dari" value="<?= e($dari) ?>"><?php endif; ?><?php if ($sampai !== ''): ?><input type="hidden" name="sampai" value="<?= e($sampai) ?>"><?php endif; ?>
     <button class="btn"><?= ikon('cari', 16) ?> Cari</button>
-    <?php if ($cari !== '' || $status !== '' || $bayar !== ''): ?><a class="btn abu" href="index.php">Reset</a><?php endif; ?>
+    <?php if ($cari !== '' || $status !== '' || $bayar !== '' || $dari !== '' || $sampai !== ''): ?><a class="btn abu" href="index.php">Reset</a><?php endif; ?>
   </form>
   <div class="tabel-scroll"><table class="tabel rapat">
     <thead><tr><th>ID</th><th>Waktu</th><th>Pelanggan</th><th>Saluran</th><th class="angka">Tagihan</th><th class="angka">Dibayar</th><th>Status</th><th>Pembayaran</th><th>Aksi</th></tr></thead>

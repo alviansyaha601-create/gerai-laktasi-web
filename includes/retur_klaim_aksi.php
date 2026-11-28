@@ -28,7 +28,7 @@ function retur_ajukan(PDO $pdo, string $detailId, string $tanggal, string $jumla
             if ($r = $a->fetchColumn()) return [false, "Item ini sudah pernah diretur ($r)."];
             $id = next_id($pdo, 'retur', 'retur_id', 'RT');
             $pdo->prepare("INSERT INTO retur VALUES (?,?,?,?,?,'Diajukan','Baik',?)")->execute([$id, $detailId, $tanggal, $jumlah, $alasan, $penyelesaian]);
-            return [true, "Retur $id diajukan. Periksa barangnya lewat tombol Periksa di daftar Retur."];
+            return [true, "Retur $id diajukan. Saat barang datang, buka Retur Pelanggan lalu pilih Terima & Periksa."];
         });
     } catch (PDOException $e) { return [false, db_error_message($e)]; }
 }
@@ -108,6 +108,28 @@ function klaim_ubah_status(PDO $pdo, string $id, string $ke): array {
                 $info = " Barang pengganti diterima: stok {$k['sku']} +{$k['jumlah_rusak']}.";
             }
             return [true, "Klaim $id diubah menjadi $ke." . $info];
+        });
+    } catch (PDOException $e) { return [false, db_error_message($e)]; }
+}
+
+// Ajukan klaim manual untuk satu item pengadaan yang sudah diterima (satu item hanya satu klaim, UNIQUE detail_pengadaan_id).
+function klaim_ajukan(PDO $pdo, string $detailId, string $tanggal, string $jumlah, string $alasan): array {
+    if (!tanggal_ok($tanggal)) return [false, 'Tanggal klaim wajib diisi dan tidak boleh di masa depan.'];
+    if (!ctype_digit($jumlah) || (int)$jumlah < 1) return [false, 'Jumlah bermasalah harus angka >= 1.'];
+    if ($alasan === '') return [false, 'Alasan klaim wajib diisi.'];
+    if (mb_strlen($alasan) > 100) return [false, 'Alasan maksimal 100 karakter.'];
+    try {
+        return dalam_transaksi($pdo, function (PDO $pdo) use ($detailId, $tanggal, $jumlah, $alasan) {
+            $q = $pdo->prepare('SELECT d.jumlah_barang, d.pengadaan_id, p.status_penerimaan FROM detail_pengadaan d JOIN pengadaan p ON p.pengadaan_id = d.pengadaan_id WHERE d.detail_pengadaan_id = ? FOR UPDATE OF d');
+            $q->execute([$detailId]); $d = $q->fetch();
+            if (!$d) return [false, 'Item pengadaan tidak ditemukan.'];
+            if (!in_array($d['status_penerimaan'], ['Diterima', 'Diterima Sebagian'], true)) return [false, "Klaim hanya untuk pengadaan yang sudah diterima ({$d['pengadaan_id']} berstatus {$d['status_penerimaan']})."];
+            if ((int)$jumlah > (int)$d['jumlah_barang']) return [false, "Jumlah bermasalah tidak boleh melebihi jumlah dipesan ({$d['jumlah_barang']})."];
+            $a = $pdo->prepare('SELECT klaim_id FROM klaim WHERE detail_pengadaan_id = ?'); $a->execute([$detailId]);
+            if ($k = $a->fetchColumn()) return [false, "Item ini sudah punya klaim ($k)."];
+            $id = next_id($pdo, 'klaim', 'klaim_id', 'KL');
+            $pdo->prepare("INSERT INTO klaim VALUES (?,?,?,?,?,'Diajukan')")->execute([$id, $detailId, $tanggal, $jumlah, $alasan]);
+            return [true, "Klaim $id diajukan. Pantau di Klaim Supplier."];
         });
     } catch (PDOException $e) { return [false, db_error_message($e)]; }
 }

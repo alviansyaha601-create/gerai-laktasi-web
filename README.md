@@ -3,7 +3,7 @@
 Tugas Fase 4 Basis Data, Kelompok 6, Paralel 2, IPB.
 Aplikasi CRUD PHP + PostgreSQL untuk proses bisnis **Pemesanan Produk**.
 
-Modul: Dashboard, Pesanan (multi-item), Pengiriman, Retur Pelanggan, Pengadaan (+ Terima Barang), Klaim Supplier, Produk, Pelanggan, Supplier, Forwarder.
+Modul: Dashboard, Pesanan (multi-item), Pengiriman, Retur Pelanggan, Produk & Riwayat Stok, Pengadaan (+ Terima Barang), Klaim Supplier, Supplier, Forwarder, Pelanggan (+ riwayat pesanan), Laporan (Penjualan, Pembayaran, Persediaan, Pengadaan dengan filter periode).
 
 ## Alur bisnis
 - **Pesanan**: Diproses → Dikemas → Dikirim → Selesai (atau Dibatalkan). Pembayaran dikonfirmasi dari Detail Pesanan dengan nominal sama dengan tagihan (total − voucher).
@@ -12,6 +12,8 @@ Modul: Dashboard, Pesanan (multi-item), Pengiriman, Retur Pelanggan, Pengadaan (
 - **Retur Pelanggan**: diajukan dari Detail Pesanan (pesanan sudah dikirim). Saat diperiksa: Setuju + kondisi Baik → stok bertambah; Tukar Barang → stok pengganti berkurang; Tolak → stok tetap. Retur hanya bisa diperiksa sekali.
 - **Pengadaan**: Dipesan → Dalam Pengiriman → Terima Barang (satu kali). Barang layak masuk stok dan memperbarui harga beli terakhir; barang rusak otomatis menjadi Klaim Supplier. Total yang diterima kurang dari pesanan → "Diterima Sebagian".
 - **Klaim Supplier**: Diajukan → Diproses → Disetujui → Selesai (atau Ditolak). Stok barang pengganti bertambah satu kali saat Selesai.
+- **Riwayat Stok** dihitung dari dokumen (pesanan, pengadaan diterima, retur, klaim selesai) karena skema tidak punya tabel riwayat stok.
+- Supplier atau forwarder baru bisa dibuat langsung dari form Pengadaan Baru (satu transaksi dengan pengadaannya).
 - Supplier berjenis Dalam Negeri (kota, NPWP 16 digit) atau Luar Negeri (negara, mata uang 3 huruf).
 
 ## Kebutuhan
