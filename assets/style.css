@@ -217,3 +217,41 @@ textarea{resize:vertical}
 .dd-btn.pilih-status{padding:5px 8px 5px 12px;gap:6px;border-radius:999px;font-weight:700;font-size:12px;border-color:transparent}.dd-btn.pilih-status .dd-teks{overflow:visible}.dd-btn.pilih-status .dd-panah{width:15px;height:15px}
 .dd-btn.pilih-status.ok{background:#e3f6ee;color:var(--hijau)}.dd-btn.pilih-status.warn{background:#fff3dc;color:var(--oranye)}.dd-btn.pilih-status.bad{background:#fde8ec;color:var(--merah)}
 .dd-btn.pilih-status .dd-panah{color:inherit}
+
+/* alur pesanan, pembayaran, antrean dashboard */
+.alur{display:flex;gap:0;margin:4px 0 18px;flex-wrap:wrap}
+.langkah{display:flex;align-items:center;gap:8px;flex:1;min-width:120px;color:var(--lembut);font-weight:700;font-size:13px;position:relative}
+.langkah i{width:28px;height:28px;border-radius:50%;background:#e8edf7;color:var(--lembut);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;flex:none}
+.langkah:not(:last-child)::after{content:"";flex:1;height:2px;background:#e1e7f3;margin:0 10px}
+.langkah.selesai i{background:var(--teal);color:#fff}.langkah.selesai{color:var(--navy)}.langkah.selesai::after{background:var(--teal)!important}
+.langkah.aktif i{background:var(--biru);color:#fff;box-shadow:0 0 0 4px var(--biru-muda)}.langkah.aktif{color:var(--biru)}
+.aksi-baris{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.form-aksi-kecil{display:inline;margin:0}
+.btn.bahaya{background:#fde8ec;color:var(--merah)}.btn.bahaya:hover{background:#fbd5dc}
+.kotak-form{margin-top:18px;padding:18px 20px;border:1px solid var(--garis);border-radius:16px;background:#f8faff}
+.kotak-form h3{margin:0 0 6px;font-size:15px;font-weight:800}
+.ringkas-bayar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ringkas-bayar>div{background:#f6f8fd;border-radius:14px;padding:14px 16px}
+.ringkas-bayar span{display:block;color:var(--lembut);font-size:12.5px;font-weight:600}
+.ringkas-bayar b{display:block;font-size:20px;font-weight:800;margin-top:4px;color:var(--navy)}
+.ok-teks{color:var(--hijau)!important}.merah-teks{color:var(--merah)!important}
+.baris-pelanggan{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.cek-baru{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--biru);cursor:pointer;margin:0}
+.cek-baru input{width:auto;margin:0}
+.antrean{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.antrean-item{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:18px;background:#fff;box-shadow:var(--bayang);text-decoration:none;color:var(--navy);border:1px solid transparent;transition:transform .15s,border-color .15s}
+.antrean-item:hover{transform:translateY(-2px);border-color:var(--biru)}
+.antrean-item b{font-size:26px;font-weight:800;color:var(--biru)}.antrean-item span{font-size:12.5px;color:var(--lembut);font-weight:600}
+@media (max-width:900px){.antrean{grid-template-columns:repeat(2,1fr)}.ringkas-bayar{grid-template-columns:1fr}}
+
+.dd-opsi{list-style:none;margin:0;padding:0}
+.dd-cari{width:100%;margin:0 0 6px;padding:9px 12px;border:1px solid #d5ddec;border-radius:10px;background:#f6f8fd;font:inherit;font-size:13px}
+.dd-cari:focus{outline:none;border-color:var(--biru);background:#fff}
+
+.tabel td.aksi{white-space:nowrap}.tabel td.aksi form{display:inline}
+.tabel td .pill{white-space:nowrap}
+.dd-btn.pilih-status{min-width:0;width:auto}
+.tabel td.angka{white-space:nowrap}
+.tabel.rapat th,.tabel.rapat td{padding-left:8px;padding-right:8px}
+.tabel.rapat td{font-size:13px}
+.tabel.rapat .form-status{display:block}

@@ -60,9 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <section class="login-foto">
       <img src="assets/img/login-ibu-bayi.jpg" alt="Ibu dan bayi">
       <div class="lf-sudut"><span class="logo-bulat"></span></div>
-      <div class="lf-chip lf-c1"><i></i><b>Pesanan baru masuk</b><small>PS010 · 10:30 WIB</small></div>
-      <div class="lf-chip lf-c1b">Dikemas · 10:30–11:00</div>
-      <div class="lf-av"><span style="background:#1659d6">AD</span><span style="background:#14b8a6">SR</span><span style="background:#f43f5e">NH</span></div>
       <div class="lf-chip lf-kal"><div class="h"><span>Pengiriman minggu ini</span><span>Nov 2026</span></div>
         <div class="d"><div>Sen<b>23</b></div><div>Sel<b>24</b></div><div>Rab<b>25</b></div><div class="on">Kam<b>26</b></div><div>Jum<b>27</b></div><div>Sab<b>28</b></div><div>Min<b>29</b></div></div></div>
     </section>
