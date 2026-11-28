@@ -56,7 +56,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </button>
         </form>
       </div>
-      <div class="login-kaki"><span>Basis Data · Kelompok 6</span><span>Paralel 2 · IPB</span></div>
     </section>
     <section class="login-foto">
       <img src="assets/img/login-ibu-bayi.jpg" alt="Ibu dan bayi">

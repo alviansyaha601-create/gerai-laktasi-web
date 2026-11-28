@@ -4,18 +4,21 @@
 $base = '../'; $judul = 'Pesanan Baru'; $menu_aktif = 'pesanan/index.php';
 require __DIR__ . '/../config/db.php';
 require __DIR__ . '/../includes/helpers.php';
-require __DIR__ . '/_form.php';
+require_once __DIR__ . '/_form.php';
+require_once __DIR__ . '/../pelanggan/_form.php';
 
 $pelanggan = $pdo->query('SELECT pelanggan_id, pelanggan_nama FROM pelanggan ORDER BY pelanggan_nama')->fetchAll();
 $saluran   = $pdo->query('SELECT saluran_id, saluran_nama FROM saluran ORDER BY saluran_nama')->fetchAll();
 $produk    = $pdo->query('SELECT sku, produk_nama, harga_jual, jumlah_stok FROM produk ORDER BY produk_nama')->fetchAll();
 
-$v = ['pelanggan_id' => '', 'saluran_id' => '', 'potongan_voucher' => '0'];
+$v = ['pelanggan_id' => '', 'saluran_id' => '', 'potongan_voucher' => '0', 'pelanggan_nama' => '', 'pelanggan_nomor_hp' => '', 'pelanggan_alamat' => ''];
+$baru = false;
 $baris = [['sku' => '', 'qty' => '1', 'bonus' => '0']];
 $err = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim($_POST[$k] ?? '');
+    $baru = ($_POST['pelanggan_baru'] ?? '') === '1';
     $baris = [];
     foreach (($_POST['sku'] ?? []) as $i => $sku) {
         if ($sku === '') continue;
@@ -23,7 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$baris) $baris = [['sku' => '', 'qty' => '1', 'bonus' => '0']];
 
-    if ($v['pelanggan_id'] === '') $err['pelanggan_id'] = 'Pilih pelanggan.';
+    if ($baru) $err += validasi_pelanggan($v);
+    elseif ($v['pelanggan_id'] === '') $err['pelanggan_id'] = 'Pilih pelanggan atau tambah pelanggan baru.';
     if ($v['saluran_id'] === '')   $err['saluran_id']   = 'Pilih saluran.';
     if (!ctype_digit($v['potongan_voucher'])) $err['potongan_voucher'] = 'Voucher harus angka bulat >= 0.';
 
@@ -39,34 +43,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$err) {
         try {
-            $pdo->beginTransaction();
-            $total = 0; $detail = [];
-            foreach ($item as $sku => $x) {
-                // kunci baris produk supaya stok tidak balapan dengan pesanan lain
-                $q = $pdo->prepare('SELECT produk_nama, harga_jual, jumlah_stok FROM produk WHERE sku = ? FOR UPDATE');
-                $q->execute([$sku]); $pr = $q->fetch();
-                if (!$pr) throw new RuntimeException("Produk $sku tidak ditemukan.");
-                if ($pr['jumlah_stok'] < $x['qty']) throw new RuntimeException("Stok {$pr['produk_nama']} tidak cukup (tersisa {$pr['jumlah_stok']}).");
-                $sub = (int)$pr['harga_jual'] * $x['qty']; $total += $sub;
-                $detail[] = [$sku, $x['qty'], (int)$pr['harga_jual'], $sub, $x['bonus'] > 0 ? 'Bonus ' . $x['bonus'] : 'Tidak'];
-            }
-            $voucher = (int)$v['potongan_voucher'];
-            if ($voucher > $total) throw new RuntimeException('Potongan voucher tidak boleh melebihi total pesanan (' . rupiah($total) . ').');
+            [$id, $total, $idPelanggan] = dalam_transaksi($pdo, function (PDO $pdo) use ($item, $v, $baru) {
+                $total = 0; $detail = [];
+                foreach ($item as $sku => $x) {
+                    // kunci baris produk supaya stok tidak balapan dengan pesanan lain
+                    $q = $pdo->prepare('SELECT produk_nama, harga_jual, jumlah_stok FROM produk WHERE sku = ? FOR UPDATE');
+                    $q->execute([$sku]); $pr = $q->fetch();
+                    if (!$pr) throw new RuntimeException("Produk $sku tidak ditemukan.");
+                    if ($pr['jumlah_stok'] < $x['qty']) throw new RuntimeException("Stok {$pr['produk_nama']} tidak cukup (tersisa {$pr['jumlah_stok']}).");
+                    $sub = (int)$pr['harga_jual'] * $x['qty']; $total += $sub;
+                    $detail[] = [$sku, $x['qty'], (int)$pr['harga_jual'], $sub, $x['bonus'] > 0 ? 'Bonus ' . $x['bonus'] : 'Tidak'];
+                }
+                $voucher = (int)$v['potongan_voucher'];
+                if ($voucher > $total) throw new RuntimeException('Potongan voucher tidak boleh melebihi total pesanan (' . rupiah($total) . ').');
 
-            $id = next_id($pdo, 'pesanan', 'pesanan_id', 'PS');
-            $pdo->prepare('INSERT INTO pesanan (pesanan_id, total_pesanan, potongan_voucher, pelanggan_id, saluran_id)
-                           VALUES (?,?,?,?,?)')
-                ->execute([$id, $total, $voucher, $v['pelanggan_id'], $v['saluran_id']]);
-            foreach ($detail as [$sku, $qty, $harga, $sub, $bonus]) {
-                $did = next_id($pdo, 'detail_pesanan', 'detail_pesanan_id', 'DP');
-                $pdo->prepare('INSERT INTO detail_pesanan VALUES (?,?,?,?,?,?,?)')->execute([$did, $id, $sku, $qty, $harga, $sub, $bonus]);
-                $pdo->prepare('UPDATE produk SET jumlah_stok = jumlah_stok - ?, tanggal_pembaruan = CURRENT_DATE WHERE sku = ?')->execute([$qty, $sku]);
-            }
-            $pdo->commit();
-            flash('ok', "Pesanan $id berhasil dibuat. Total " . rupiah($total) . ', stok produk sudah dikurangi.');
+                $idPl = $v['pelanggan_id'];
+                if ($baru) {   // pelanggan baru dibuat dalam transaksi yang sama: gagal satu, batal semua
+                    $idPl = next_id($pdo, 'pelanggan', 'pelanggan_id', 'PL');
+                    $pdo->prepare('INSERT INTO pelanggan VALUES (?,?,?,?)')->execute([$idPl, $v['pelanggan_nama'], $v['pelanggan_nomor_hp'], $v['pelanggan_alamat']]);
+                }
+                $id = next_id($pdo, 'pesanan', 'pesanan_id', 'PS');
+                $pdo->prepare('INSERT INTO pesanan (pesanan_id, total_pesanan, potongan_voucher, pelanggan_id, saluran_id) VALUES (?,?,?,?,?)')
+                    ->execute([$id, $total, $voucher, $idPl, $v['saluran_id']]);
+                foreach ($detail as [$sku, $qty, $harga, $sub, $bonus]) {
+                    $did = next_id($pdo, 'detail_pesanan', 'detail_pesanan_id', 'DP');
+                    $pdo->prepare('INSERT INTO detail_pesanan VALUES (?,?,?,?,?,?,?)')->execute([$did, $id, $sku, $qty, $harga, $sub, $bonus]);
+                    $pdo->prepare('UPDATE produk SET jumlah_stok = jumlah_stok - ?, tanggal_pembaruan = CURRENT_DATE WHERE sku = ?')->execute([$qty, $sku]);
+                }
+                return [$id, $total, $idPl];
+            });
+            flash('ok', "Pesanan $id berhasil dibuat" . ($baru ? " (pelanggan baru $idPelanggan)" : '') . '. Total ' . rupiah($total) . ', stok produk sudah dikurangi.');
             redirect("detail.php?id=$id");
-        } catch (PDOException $e)    { if ($pdo->inTransaction()) $pdo->rollBack(); $err['umum'] = db_error_message($e);
-        } catch (RuntimeException $e) { $pdo->rollBack(); $err['umum'] = $e->getMessage(); }
+        } catch (PDOException $e)    { $err['umum'] = db_error_message($e);
+        } catch (RuntimeException $e) { $err['umum'] = $e->getMessage(); }
     }
 }
 require __DIR__ . '/../layout/header.php';
@@ -76,9 +85,18 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
 <form method="post" class="form-lebar">
 <div class="grid g2">
   <div class="card"><h2>Data Pesanan</h2>
-    <label>Pelanggan</label>
-    <select name="pelanggan_id"><option value="">- pilih pelanggan -</option><?php foreach ($pelanggan as $p): ?><option value="<?= e($p['pelanggan_id']) ?>" <?= $v['pelanggan_id'] === $p['pelanggan_id'] ? 'selected' : '' ?>><?= e($p['pelanggan_id'] . ' · ' . $p['pelanggan_nama']) ?></option><?php endforeach; ?></select>
-    <?php if (isset($err['pelanggan_id'])): ?><div class="err-text"><?= e($err['pelanggan_id']) ?></div><?php endif; ?>
+    <div class="baris-pelanggan"><label style="margin:0">Pelanggan</label>
+      <label class="cek-baru"><input type="checkbox" name="pelanggan_baru" value="1" id="pl-baru" <?= $baru ? 'checked' : '' ?>> Pelanggan baru</label></div>
+    <div id="pl-lama">
+      <select name="pelanggan_id"><option value="">- pilih pelanggan -</option><?php foreach ($pelanggan as $p): ?><option value="<?= e($p['pelanggan_id']) ?>" <?= $v['pelanggan_id'] === $p['pelanggan_id'] ? 'selected' : '' ?>><?= e($p['pelanggan_id'] . ' · ' . $p['pelanggan_nama']) ?></option><?php endforeach; ?></select>
+      <?php if (isset($err['pelanggan_id'])): ?><div class="err-text"><?= e($err['pelanggan_id']) ?></div><?php endif; ?>
+    </div>
+    <div id="pl-form" class="kotak-form" style="margin-top:10px">
+      <?php foreach ([['pelanggan_nama', 'Nama pelanggan'], ['pelanggan_nomor_hp', 'No HP'], ['pelanggan_alamat', 'Alamat']] as [$f, $l]): ?>
+        <label><?= e($l) ?></label><input name="<?= e($f) ?>" value="<?= e($v[$f]) ?>">
+        <?php if (isset($err[$f])): ?><div class="err-text"><?= e($err[$f]) ?></div><?php endif; ?>
+      <?php endforeach; ?>
+    </div>
     <label>Saluran penjualan</label>
     <select name="saluran_id"><option value="">- pilih saluran -</option><?php foreach ($saluran as $s): ?><option value="<?= e($s['saluran_id']) ?>" <?= $v['saluran_id'] === $s['saluran_id'] ? 'selected' : '' ?>><?= e($s['saluran_nama']) ?></option><?php endforeach; ?></select>
     <?php if (isset($err['saluran_id'])): ?><div class="err-text"><?= e($err['saluran_id']) ?></div><?php endif; ?>
@@ -89,7 +107,7 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
   <div class="card"><h2>Ringkasan</h2>
     <div class="mini"><span>Status pesanan awal</span><b><?= badge('Diproses') ?></b></div>
     <div class="mini"><span>Status pembayaran awal</span><b><?= badge('Belum Terkonfirmasi') ?></b></div>
-    <p class="muted" style="margin:10px 0 0">Pembayaran dan pengiriman dicatat setelah pesanan dibuat, lewat tombol Edit di daftar pesanan.</p>
+    <p class="muted" style="margin:10px 0 0">Pembayaran dan pengiriman dicatat setelah pesanan dibuat, lewat tombol di halaman Detail Pesanan.</p>
     <div class="total-box">
       <div><span>Total pesanan</span><b id="t-total">Rp 0</b></div>
       <div><span>Potongan voucher</span><b id="t-voucher">Rp 0</b></div>
@@ -119,6 +137,9 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
 </form>
 <script>
 (function () {
+  var cb = document.getElementById('pl-baru');
+  function tog() { document.getElementById('pl-lama').style.display = cb.checked ? 'none' : ''; document.getElementById('pl-form').style.display = cb.checked ? '' : 'none'; }
+  cb.addEventListener('change', tog); tog();
   var wadah = document.getElementById('daftar-item'), rp = function (n) { return 'Rp ' + n.toLocaleString('id-ID'); };
   function hitung() {
     var total = 0;

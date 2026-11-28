@@ -31,8 +31,9 @@ function simpan_foto(string $sku): ?string {
     return $nama;
 }
 
-function form_produk(array $v, array $err, string $label): void { ?>
+function form_produk(array $v, array $err, string $label, ?string $stokLama = null): void { ?>
 <form method="post" enctype="multipart/form-data" class="card form-card">
+  <?php if ($stokLama !== null): ?><input type="hidden" name="stok_lama" value="<?= e($stokLama) ?>"><?php endif; ?>
   <label>Nama produk</label><input name="produk_nama" value="<?= e($v['produk_nama'] ?? '') ?>">
   <?php if (isset($err['produk_nama'])): ?><div class="err-text"><?= e($err['produk_nama']) ?></div><?php endif; ?>
   <label>Deskripsi</label><textarea name="produk_deskripsi" rows="3"><?= e($v['produk_deskripsi'] ?? '') ?></textarea>
@@ -45,8 +46,12 @@ function form_produk(array $v, array $err, string $label): void { ?>
   <label>Jumlah stok</label><input name="jumlah_stok" value="<?= e($v['jumlah_stok'] ?? '0') ?>" inputmode="numeric">
   <?php if (isset($err['jumlah_stok'])): ?><div class="err-text"><?= e($err['jumlah_stok']) ?></div><?php endif; ?>
   <label>Foto produk <span class="muted">(JPG/PNG/WEBP, maks 2 MB, opsional)</span></label>
-  <?php if ($u = foto_url($v['foto'] ?? null)): ?><img class="foto-kecil" src="<?= e($u) ?>" alt=""><?php endif; ?>
-  <input type="file" name="foto" accept="image/jpeg,image/png,image/webp">
+  <label class="dropzone" style="margin:0;font-weight:600">
+    <img id="prev" src="<?= e(foto_url($v['foto'] ?? null) ?? '') ?>" alt="" style="<?= foto_url($v['foto'] ?? null) ? '' : 'display:none' ?>">
+    <span id="prev-teks"><?= foto_url($v['foto'] ?? null) ? 'Klik untuk mengganti foto' : 'Klik untuk memilih foto produk' ?></span>
+    <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+      onchange="var f=this.files[0];if(f){var i=document.getElementById('prev');i.src=URL.createObjectURL(f);i.style.display='block';document.getElementById('prev-teks').textContent=f.name}">
+  </label>
   <?php if (isset($err['foto'])): ?><div class="err-text"><?= e($err['foto']) ?></div><?php endif; ?>
   <div class="form-aksi"><button class="btn"><?= e($label) ?></button><a class="btn abu" href="index.php">Batal</a></div>
 </form>

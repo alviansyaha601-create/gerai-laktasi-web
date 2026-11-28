@@ -24,8 +24,15 @@
     btn.setAttribute('aria-haspopup', 'listbox');
     var teks = document.createElement('span'); teks.className = 'dd-teks';
     btn.appendChild(teks); btn.insertAdjacentHTML('beforeend', PANAH);
-    var ul = document.createElement('ul'); ul.className = 'dd-daftar'; ul.setAttribute('role', 'listbox');
-    w.appendChild(btn); w.appendChild(ul);
+    var panel = document.createElement('div'); panel.className = 'dd-daftar';
+    var ul = document.createElement('ul'); ul.className = 'dd-opsi'; ul.setAttribute('role', 'listbox');
+    var cari = null;
+    if (sel.options.length > 8) {   // daftar panjang: tambahkan kotak pencarian (nama atau kode)
+      cari = document.createElement('input'); cari.type = 'search'; cari.className = 'dd-cari'; cari.placeholder = 'Cari...'; cari.autocomplete = 'off';
+      panel.appendChild(cari);
+    }
+    panel.appendChild(ul);
+    w.appendChild(btn); w.appendChild(panel);
     sel.tabIndex = -1;
 
     var sorot = -1;
@@ -41,17 +48,27 @@
         ul.appendChild(li);
       });
     }
+    function saring() {
+      var k = cari ? cari.value.trim().toLowerCase() : '', pertama = -1;
+      Array.prototype.forEach.call(ul.children, function (li, i) {
+        var cocok = !k || li.textContent.toLowerCase().indexOf(k) !== -1;
+        li.style.display = cocok ? '' : 'none';
+        if (cocok && pertama < 0) pertama = i;
+      });
+      if (k) { sorot = pertama; tandai(); }
+    }
     function buka() {
       if (terbuka && terbuka !== w) tutup();
-      segarkan(); w.classList.add('buka'); terbuka = w;
+      segarkan(); if (cari) { cari.value = ''; saring(); }
+      w.classList.add('buka'); terbuka = w; if (cari) setTimeout(function () { cari.focus(); }, 0);
       var r = w.getBoundingClientRect();
       w.classList.toggle('atas', window.innerHeight - r.bottom < 290 && r.top > window.innerHeight - r.bottom);
       sorot = sel.selectedIndex; tandai();
-      var p = ul.querySelector('.pilih'); if (p) ul.scrollTop = p.offsetTop - 60;
+      var p = ul.querySelector('.pilih'); if (p) panel.scrollTop = p.offsetTop - 60;
     }
     function tandai() {
       Array.prototype.forEach.call(ul.children, function (li, i) { li.classList.toggle('sorot', i === sorot); });
-      var s = ul.children[sorot]; if (s) { if (s.offsetTop < ul.scrollTop) ul.scrollTop = s.offsetTop; else if (s.offsetTop + s.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = s.offsetTop + s.offsetHeight - ul.clientHeight; }
+      var s = ul.children[sorot]; if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
     }
     function pilih(i) {
       if (sel.options[i].disabled) return;
@@ -61,16 +78,20 @@
     }
 
     btn.addEventListener('click', function (e) { e.stopPropagation(); w.classList.contains('buka') ? tutup() : buka(); });
-    ul.addEventListener('click', function (e) { var li = e.target.closest('.dd-item'); if (li) { e.stopPropagation(); pilih(+li.dataset.i); } });
-    btn.addEventListener('keydown', function (e) {
+    panel.addEventListener('click', function (e) { var li = e.target.closest('.dd-item'); if (li) { e.stopPropagation(); pilih(+li.dataset.i); } });
+    function gerak(e) {
       var buk = w.classList.contains('buka'), n = sel.options.length;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault(); if (!buk) { buka(); return; }
-        sorot = Math.max(0, Math.min(n - 1, sorot + (e.key === 'ArrowDown' ? 1 : -1))); tandai();
-      } else if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault(); buk ? pilih(sorot) : buka();
-      } else if (e.key === 'Escape') { tutup(); }
-    });
+        var arah = e.key === 'ArrowDown' ? 1 : -1, i = sorot;
+        do { i += arah; } while (i >= 0 && i < n && ul.children[i].style.display === 'none');
+        if (i >= 0 && i < n) { sorot = i; tandai(); }
+      } else if (e.key === 'Enter' || (e.key === ' ' && e.target === btn)) {
+        e.preventDefault(); buk ? (sorot >= 0 && pilih(sorot)) : buka();
+      } else if (e.key === 'Escape') { tutup(); btn.focus(); }
+    }
+    btn.addEventListener('keydown', gerak);
+    if (cari) { cari.addEventListener('keydown', gerak); cari.addEventListener('input', saring); cari.addEventListener('click', function (e) { e.stopPropagation(); }); }
     sel.addEventListener('change', segarkan);
     segarkan();
   }

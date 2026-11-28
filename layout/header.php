@@ -45,7 +45,6 @@ if (isset($pdo)) {
         </a>
       <?php endforeach; ?>
     </nav>
-    <div class="sidebar-bawah">Basis Data · Kelompok 6<br>Paralel 2 · IPB</div>
   </aside>
   <div class="main">
     <header class="topbar">

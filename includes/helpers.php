@@ -1,5 +1,5 @@
 <?php
-// Fungsi bantu BERSAMA untuk semua modul.
+// Fungsi bantu BERSAMA untuk semua modul. Jangan diduplikasi di file lain.
 if (session_status() === PHP_SESSION_NONE) session_start();
 date_default_timezone_set('Asia/Jakarta');
 
@@ -15,25 +15,54 @@ function flash_show(): void {
     }
 }
 
-// ID tabel berformat teks (PL001, SKU001, PS001, DP001, ...)
+// ID tabel berformat teks (PL001, SKU001, PS001, DP001, ...), BUKAN auto-increment.
+// $table/$col/$prefix hanya boleh dari kode, bukan input user. Contoh: next_id($pdo,'pelanggan','pelanggan_id','PL')
 function next_id(PDO $pdo, string $table, string $col, string $prefix, int $pad = 3): string {
+    // Di dalam transaksi: kunci per tabel supaya dua staf yang menyimpan bersamaan tidak mendapat ID yang sama.
+    if ($pdo->inTransaction()) $pdo->prepare('SELECT pg_advisory_xact_lock(hashtext(?))')->execute(['next_id_' . $table]);
     $from = strlen($prefix) + 1;
     $n = (int)$pdo->query("SELECT COALESCE(MAX(CAST(SUBSTRING($col FROM $from) AS INTEGER)),0)+1 FROM $table")->fetchColumn();
     return $prefix . str_pad((string)$n, $pad, '0', STR_PAD_LEFT);
 }
 
+// Jalankan $fn($pdo) dalam satu transaksi. Jika ID baru bentrok dengan penyimpanan lain (PK duplikat),
+// diulang otomatis dengan ID berikutnya. Exception lain dilempar kembali setelah rollback.
+function dalam_transaksi(PDO $pdo, callable $fn, int $maks = 4) {
+    for ($i = 1; ; $i++) {
+        try {
+            $pdo->beginTransaction();
+            $hasil = $fn($pdo);
+            $pdo->commit();
+            return $hasil;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $pk = $e instanceof PDOException && $e->getCode() === '23505' && strpos($e->getMessage(), '_pkey') !== false;
+            if ($pk && $i < $maks) continue;
+            throw $e;
+        }
+    }
+}
+
+// Tagihan = total pesanan - voucher. Dibayar = nominal terkonfirmasi (hanya bila status Lunas), selain itu 0.
+function tagihan(array $p): int { return (int)$p['total_pesanan'] - (int)$p['potongan_voucher']; }
+function dibayar(array $p): int { return $p['status_pembayaran'] === 'Lunas' ? (int)$p['jumlah_pembayaran'] : 0; }
+
 // Pesan ramah untuk pelanggaran constraint PostgreSQL (SQLSTATE).
 function db_error_message(PDOException $e): string {
     switch ($e->getCode()) {
         case '23503': return 'Data tidak bisa diubah/dihapus karena masih dipakai tabel lain (foreign key).';
-        case '23505': return 'Data sudah ada (nilai harus unik).';
+        case '23505':
+            $m = $e->getMessage();
+            if (strpos($m, 'nomor_resi') !== false) return 'Nomor resi sudah dipakai pengiriman lain.';
+            if (strpos($m, '_pkey') !== false) return 'ID data baru bentrok dengan penyimpanan lain yang berjalan bersamaan. Silakan simpan ulang.';
+            return 'Data sudah ada (nilai harus unik).';
         case '23514': return 'Data melanggar aturan (CHECK constraint), periksa format isian.';
         case '23502': return 'Ada isian wajib yang masih kosong.';
         default:      return 'Terjadi kesalahan database.';
     }
 }
 
-// Label status berwarna.
+// Label status berwarna. Pakai: echo badge($row['status_pesanan']);
 function badge(string $s): string {
     $ok  = ['Lunas','Selesai','Terkirim','Diterima','Disetujui','Baik'];
     $bad = ['Gagal','Dibatalkan','Ditolak','Rusak','Cacat'];
@@ -41,7 +70,7 @@ function badge(string $s): string {
     return '<span class="pill ' . $cls . '">' . e($s) . '</span>';
 }
 
-// Ikon SVG sederhana. 
+// Ikon SVG sederhana. Pakai: echo ikon('plus');
 function ikon(string $nama, int $ukuran = 18): string {
     $p = [
       'dashboard' => '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -49,6 +78,8 @@ function ikon(string $nama, int $ukuran = 18): string {
       'produk'    => '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
       'pelanggan' => '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/>',
       'pengiriman'=> '<path d="M1 4h13v12H1z"/><path d="M14 8h4l4 4v4h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+      'retur'     => '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+      'klaim'     => '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
       'uang'      => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
       'refresh'   => '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
       'plus'      => '<path d="M12 5v14M5 12h14"/>',
