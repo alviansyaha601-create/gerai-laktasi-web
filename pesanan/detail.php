@@ -43,6 +43,7 @@ judul_halaman('Pesanan ' . $p['pesanan_id'], '<a class="btn" href="edit.php?id='
 </div>
 <?php
 $langkah = ['Diproses', 'Dikemas', 'Dikirim', 'Selesai']; $idx = array_search($p['status_pesanan'], $langkah, true);
+$lama = $_SESSION['bayar_old'][$p['pesanan_id']] ?? null; unset($_SESSION['bayar_old'][$p['pesanan_id']]);   // isian terakhir bila konfirmasi gagal
 $f = function (string $aksi, string $label, string $kelas = '', string $konfirmasi = '') use ($p) {
     return '<form method="post" action="aksi.php" class="form-aksi-kecil"' . ($konfirmasi ? ' onsubmit="return confirm(\'' . e($konfirmasi) . '\')"' : '') . '><input type="hidden" name="id" value="' . e($p['pesanan_id']) . '"><input type="hidden" name="aksi" value="' . e($aksi) . '"><button class="btn ' . $kelas . '">' . e($label) . '</button></form>';
 };
@@ -60,7 +61,9 @@ $f = function (string $aksi, string $label, string $kelas = '', string $konfirma
       <?= $f('batal', 'Batalkan Pesanan', 'bahaya', 'Batalkan pesanan ' . $p['pesanan_id'] . '? Stok produk akan dikembalikan.') ?>
     <?php elseif ($p['status_pesanan'] === 'Dikirim'): ?>
       <?php if ($p['status_pengiriman'] === 'Terkirim'): ?><?= $f('selesai', 'Tandai Selesai') ?>
-      <?php else: ?><span class="muted">Menunggu pengiriman berstatus <b>Terkirim</b> (ubah di menu Pengiriman) sebelum bisa ditandai Selesai.</span><?php endif; ?>
+      <?php elseif ($p['status_pengiriman'] === 'Gagal'): ?><span class="muted">Pengiriman berstatus <b>Gagal</b>. Kirim ulang dulu lewat menu Pengiriman (ubah ke Dalam Perjalanan).</span>
+      <?php else: ?><?= $f('terima', 'Konfirmasi Diterima Pelanggan', '', 'Paket pesanan ' . $p['pesanan_id'] . ' sudah diterima pelanggan? Status pengiriman jadi Terkirim dan pesanan jadi Selesai.') ?>
+        <span class="muted">Sekali klik: pengiriman Terkirim + pesanan Selesai.</span><?php endif; ?>
     <?php elseif ($p['status_pesanan'] === 'Selesai'): ?><span class="muted">Pesanan selesai.</span>
     <?php endif; ?>
   </div>
@@ -97,10 +100,10 @@ $f = function (string $aksi, string $label, string $kelas = '', string $konfirma
     <h3>Konfirmasi Pembayaran</h3>
     <input type="hidden" name="id" value="<?= e($p['pesanan_id']) ?>"><input type="hidden" name="aksi" value="bayar">
     <div class="dua-kolom">
-      <div><label>Nominal aktual (Rp)</label><input name="nominal" value="<?= (int)$tagihan ?>" inputmode="numeric"></div>
-      <div><label>Metode pembayaran</label><select name="metode"><?php foreach (METODE_BAYAR as $m): ?><option <?= ($p['metode_pembayaran'] ?? '') === $m ? 'selected' : '' ?>><?= e($m) ?></option><?php endforeach; ?></select></div>
+      <div><label>Nominal aktual (Rp)</label><input name="nominal" value="<?= e($lama['nominal'] ?? (int)$tagihan) ?>" inputmode="numeric"></div>
+      <div><label>Metode pembayaran</label><select name="metode"><?php foreach (METODE_BAYAR as $m): ?><option <?= ($lama['metode'] ?? $p['metode_pembayaran'] ?? '') === $m ? 'selected' : '' ?>><?= e($m) ?></option><?php endforeach; ?></select></div>
     </div>
-    <label>Tanggal pembayaran</label><input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>">
+    <label>Tanggal pembayaran</label><input type="date" name="tanggal" value="<?= e($lama['tanggal'] ?? date('Y-m-d')) ?>" max="<?= date('Y-m-d') ?>">
     <p class="muted" style="margin:10px 0 0">Nominal harus sama dengan tagihan. Pembayaran sebagian belum didukung oleh struktur data.</p>
     <div class="form-aksi"><button class="btn">Konfirmasi Lunas</button>
       <?php if ($p['status_pembayaran'] !== 'Gagal'): ?><button class="btn abu" form="form-gagal">Tandai Gagal</button><?php endif; ?></div>

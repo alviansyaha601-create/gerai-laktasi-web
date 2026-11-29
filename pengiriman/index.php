@@ -4,7 +4,8 @@ require __DIR__ . '/../config/db.php';
 require __DIR__ . '/../layout/header.php';
 require __DIR__ . '/_form.php';
 $cari = trim($_GET['cari'] ?? ''); $status = $_GET['status'] ?? '';
-$sql = "SELECT pg.*, COALESCE(string_agg(ps.pesanan_id, ', ' ORDER BY ps.pesanan_id), '-') AS pesanan_terkait
+$sql = "SELECT pg.*, COALESCE(string_agg(ps.pesanan_id, ',' ORDER BY ps.pesanan_id), '') AS pesanan_terkait,
+        COALESCE(string_agg(ps.pesanan_id, ',' ORDER BY ps.pesanan_id) FILTER (WHERE ps.status_pesanan = 'Dikirim'), '') AS pesanan_dikirim
         FROM pengiriman pg LEFT JOIN pesanan ps ON ps.pengiriman_id = pg.pengiriman_id
         WHERE (pg.nomor_resi ILIKE :q OR pg.nama_ekspedisi ILIKE :q OR pg.pengiriman_id ILIKE :q)";
 $par = [':q' => "%$cari%"];
@@ -25,10 +26,11 @@ judul_halaman('Pengiriman');
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr><td><b><?= e($r['pengiriman_id']) ?></b></td><td><?= e($r['nomor_resi']) ?></td><td><?= e($r['nama_ekspedisi']) ?></td>
-        <td><?= e(date('d-m-Y', strtotime($r['tanggal_kirim']))) ?></td><td><form method="post" action="status.php" class="form-status"><input type="hidden" name="id" value="<?= e($r['pengiriman_id']) ?>">
-          <select name="status" class="pilih-status <?= $r['status_pengiriman'] === 'Terkirim' ? 'ok' : ($r['status_pengiriman'] === 'Gagal' ? 'bad' : 'warn') ?>" onchange="this.form.submit()" title="Ubah status pengiriman">
-            <?php foreach (STATUS_KIRIM as $sk): ?><option <?= $r['status_pengiriman'] === $sk ? 'selected' : '' ?>><?= e($sk) ?></option><?php endforeach; ?>
-          </select></form></td><td><?= e($r['pesanan_terkait']) ?></td>
+        <td><?= e(date('d-m-Y', strtotime($r['tanggal_kirim']))) ?></td><td><form method="post" action="status.php" class="form-status"><input type="hidden" name="id" value="<?= e($r['pengiriman_id']) ?>"><input type="hidden" name="selesaikan" value="0">
+          <select name="status" class="pilih-status <?= $r['status_pengiriman'] === 'Terkirim' ? 'ok' : ($r['status_pengiriman'] === 'Gagal' ? 'bad' : 'warn') ?>" title="Status hanya bisa maju"
+            onchange="<?= e("if(this.value==='Terkirim'&&" . json_encode($r['pesanan_dikirim']) . "!==''&&confirm('Pesanan " . str_replace(',', ', ', $r['pesanan_dikirim']) . " ikut ditandai Selesai?\\nOK = ya, Batal = hanya ubah status pengiriman'))this.form.selesaikan.value='1';this.form.submit()") ?>">
+            <?php foreach (array_merge([$r['status_pengiriman']], ALUR_KIRIM[$r['status_pengiriman']]) as $sk): ?><option <?= $r['status_pengiriman'] === $sk ? 'selected' : '' ?>><?= e($sk) ?></option><?php endforeach; ?>
+          </select></form></td><td><?php if ($r['pesanan_terkait'] === ''): ?>-<?php else: foreach (explode(',', $r['pesanan_terkait']) as $i => $ps): ?><?= $i ? ', ' : '' ?><a href="../pesanan/detail.php?id=<?= e($ps) ?>"><b><?= e($ps) ?></b></a><?php endforeach; endif; ?></td>
         <td class="aksi"><form method="post" action="delete.php" onsubmit="return confirm('Hapus pengiriman <?= e($r['pengiriman_id']) ?>?')"><input type="hidden" name="id" value="<?= e($r['pengiriman_id']) ?>"><button class="btn kecil hapus"><?= ikon('hapus', 14) ?> Hapus</button></form></td></tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="7" class="kosong">Tidak ada data.</td></tr><?php endif; ?>
     </tbody></table></div>

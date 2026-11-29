@@ -14,7 +14,12 @@ switch ($aksi) {
     case 'gagal':     $r = pesanan_status_bayar($pdo, $id, 'Gagal'); break;
     case 'kirim':     $r = pesanan_serahkan_kurir($pdo, $id, $_POST); break;
     case 'serah':     $r = pesanan_serah_langsung($pdo, $id); break;
+    case 'terima':    $r = pesanan_terima($pdo, $id); break;
     default:          $r = [false, 'Aksi tidak dikenal.', ''];
+}
+if ($aksi === 'bayar') {   // gagal validasi: simpan isian supaya form tidak kembali ke nilai awal
+    if ($r[0]) unset($_SESSION['bayar_old'][$id]);
+    else $_SESSION['bayar_old'][$id] = ['nominal' => trim($_POST['nominal'] ?? ''), 'metode' => trim($_POST['metode'] ?? ''), 'tanggal' => trim($_POST['tanggal'] ?? '')];
 }
 flash($r[0] ? 'ok' : 'err', $r[1]);
 redirect('detail.php?id=' . urlencode($id));

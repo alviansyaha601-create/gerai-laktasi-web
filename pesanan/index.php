@@ -23,7 +23,8 @@ $sql = "SELECT ps.*, pl.pelanggan_nama, sl.saluran_nama FROM pesanan ps
         WHERE (ps.pesanan_id ILIKE :q OR pl.pelanggan_nama ILIKE :q)";
 $par = [':q' => "%$cari%"];
 if (in_array($status, STATUS_PESANAN, true)) { $sql .= ' AND ps.status_pesanan = :s'; $par[':s'] = $status; }
-if (in_array($bayar, STATUS_BAYAR, true)) { $sql .= " AND ps.status_pembayaran = :b AND ps.status_pesanan <> 'Dibatalkan'"; $par[':b'] = $bayar; }
+if ($bayar === 'belum_lunas') { $sql .= " AND ps.status_pembayaran <> 'Lunas' AND ps.status_pesanan <> 'Dibatalkan' AND ps.total_pesanan - ps.potongan_voucher > 0"; }
+elseif (in_array($bayar, STATUS_BAYAR, true)) { $sql .= " AND ps.status_pembayaran = :b AND ps.status_pesanan <> 'Dibatalkan'"; $par[':b'] = $bayar; }
 if ($dari !== '') { $sql .= ' AND ps.waktu_pesanan::date >= :dari'; $par[':dari'] = $dari; }
 if ($sampai !== '') { $sql .= ' AND ps.waktu_pesanan::date <= :sampai'; $par[':sampai'] = $sampai; }
 $st = $pdo->prepare($sql . ' ORDER BY ps.waktu_pesanan DESC, ps.pesanan_id DESC'); $st->execute($par);
@@ -34,7 +35,7 @@ judul_halaman('Pesanan', '<a class="btn" href="create.php">' . ikon('plus', 16) 
   <form method="get" class="cari-bar">
     <input name="cari" value="<?= e($cari) ?>" placeholder="Cari ID pesanan atau nama pelanggan">
     <select name="status" style="max-width:180px"><option value="">Semua status</option><?php foreach (STATUS_PESANAN as $s): ?><option <?= $status === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
-    <select name="bayar" style="max-width:200px"><option value="">Semua pembayaran</option><?php foreach (STATUS_BAYAR as $s): ?><option <?= $bayar === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
+    <select name="bayar" style="max-width:200px"><option value="">Semua pembayaran</option><option value="belum_lunas" <?= $bayar === 'belum_lunas' ? 'selected' : '' ?>>Belum lunas (semua)</option><?php foreach (STATUS_BAYAR as $s): ?><option <?= $bayar === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>
     <?php if ($dari !== ''): ?><input type="hidden" name="dari" value="<?= e($dari) ?>"><?php endif; ?><?php if ($sampai !== ''): ?><input type="hidden" name="sampai" value="<?= e($sampai) ?>"><?php endif; ?>
     <button class="btn"><?= ikon('cari', 16) ?> Cari</button>
     <?php if ($cari !== '' || $status !== '' || $bayar !== '' || $dari !== '' || $sampai !== ''): ?><a class="btn abu" href="index.php">Reset</a><?php endif; ?>

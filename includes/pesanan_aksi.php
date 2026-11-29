@@ -126,3 +126,21 @@ function pesanan_serah_langsung(PDO $pdo, string $id): array {
         });
     } catch (PDOException $e) { return [false, db_error_message($e), '']; }
 }
+
+// Konfirmasi paket diterima pelanggan dari Detail Pesanan: pengiriman Terkirim + pesanan Selesai dalam satu transaksi.
+function pesanan_terima(PDO $pdo, string $id): array {
+    try {
+        return dalam_transaksi($pdo, function (PDO $pdo) use ($id) {
+            $p = pesanan_kunci($pdo, $id);
+            if (!$p) return [false, 'Pesanan tidak ditemukan.', ''];
+            if ($p['status_pesanan'] !== 'Dikirim') return [false, "Pesanan $id berstatus {$p['status_pesanan']}; konfirmasi diterima hanya untuk pesanan yang sedang Dikirim.", ''];
+            if ($p['pengiriman_id'] === null) return [false, "Pesanan $id tidak punya data pengiriman.", ''];
+            $g = $pdo->prepare('SELECT status_pengiriman FROM pengiriman WHERE pengiriman_id = ? FOR UPDATE'); $g->execute([$p['pengiriman_id']]);
+            $sp = $g->fetchColumn();
+            if ($sp === 'Gagal') return [false, 'Pengiriman berstatus Gagal. Kirim ulang dulu lewat menu Pengiriman.', ''];
+            if ($sp !== 'Terkirim') $pdo->prepare("UPDATE pengiriman SET status_pengiriman = 'Terkirim' WHERE pengiriman_id = ?")->execute([$p['pengiriman_id']]);
+            $pdo->prepare("UPDATE pesanan SET status_pesanan = 'Selesai' WHERE pesanan_id = ?")->execute([$id]);
+            return [true, "Pesanan $id selesai: pengiriman {$p['pengiriman_id']} ditandai Terkirim.", ''];
+        });
+    } catch (PDOException $e) { return [false, db_error_message($e), '']; }
+}

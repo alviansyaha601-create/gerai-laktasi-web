@@ -2,6 +2,8 @@
 // Konstanta dan validasi pengiriman. Pengiriman dibuat dari Detail Pesanan (tombol Serahkan ke Kurir),
 // statusnya diubah lewat dropdown di daftar pengiriman.
 const STATUS_KIRIM = ['Dikemas', 'Dalam Perjalanan', 'Terkirim', 'Gagal'];
+// Status pengiriman hanya boleh maju. Terkirim adalah akhir; Gagal boleh dikirim ulang (Dalam Perjalanan).
+const ALUR_KIRIM = ['Dikemas' => ['Dalam Perjalanan', 'Terkirim', 'Gagal'], 'Dalam Perjalanan' => ['Terkirim', 'Gagal'], 'Gagal' => ['Dalam Perjalanan'], 'Terkirim' => []];
 const EKSPEDISI = ['JNE', 'J&T Express', 'SiCepat', 'Anteraja', 'Ninja Xpress', 'ID Express', 'GoSend', 'GrabExpress'];
 function validasi_pengiriman(array $in): array {
     $err = [];

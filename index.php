@@ -112,7 +112,7 @@ $warna = ['#0f1b3d', '#1659d6', '#14b8a6', '#f5c518', '#f43f5e'];
   <a class="antrean-item" href="pesanan/index.php?status=Dikemas"><b><?= e($q_kemas) ?></b><span>Siap diserahkan ke kurir</span></a>
   <a class="antrean-item" href="pesanan/index.php?status=Dikirim"><b><?= e($q_kirim) ?></b><span>Dalam pengiriman</span></a>
   <a class="antrean-item" href="retur/index.php?status=Diajukan"><b><?= e($q_retur) ?></b><span>Retur perlu diperiksa</span></a>
-  <a class="antrean-item" href="pesanan/index.php?bayar=Belum+Terkonfirmasi"><b><?= e($belum_konfirm) ?></b><span>Pembayaran perlu dikonfirmasi</span></a>
+  <a class="antrean-item" href="pesanan/index.php?bayar=belum_lunas"><b><?= e($belum_konfirm) ?></b><span>Pembayaran perlu dikonfirmasi</span></a>
 </div>
 
 <div class="grid g4">

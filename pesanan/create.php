@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 return [$id, $total, $idPl];
             });
-            flash('ok', "Pesanan $id berhasil dibuat" . ($baru ? " (pelanggan baru $idPelanggan)" : '') . '. Total ' . rupiah($total) . ', stok produk sudah dikurangi.');
+            flash('ok', "Pesanan $id berhasil dibuat" . ($baru ? " (pelanggan baru $idPelanggan)" : '') . '. Total sebelum voucher ' . rupiah($total) . ((int)$v['potongan_voucher'] > 0 ? ', voucher -' . rupiah((int)$v['potongan_voucher']) : '') . ', total tagihan ' . rupiah($total - (int)$v['potongan_voucher']) . '. Stok produk sudah dikurangi.');
             redirect("detail.php?id=$id");
         } catch (PDOException $e)    { $err['umum'] = db_error_message($e);
         } catch (RuntimeException $e) { $err['umum'] = $e->getMessage(); }
@@ -162,6 +162,57 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
     if (e.target.closest('.i-hapus') && wadah.children.length > 1) { e.target.closest('.baris-item').remove(); hitung(); }
   });
   document.addEventListener('input', hitung); document.addEventListener('change', hitung); hitung();
+})();
+</script>
+<script>
+// Draf pesanan: tersimpan otomatis di browser ini, bisa dipulihkan, dan ada peringatan sebelum meninggalkan halaman.
+(function () {
+  var KEY = 'gl_draf_pesanan', form = document.querySelector('form.form-lebar'), wadah = document.getElementById('daftar-item');
+  var dariServer = <?= $_SERVER['REQUEST_METHOD'] === 'POST' ? 'true' : 'false' ?>, kirim = false, timer = null;
+  function simpanan() { try { return window.localStorage; } catch (e) { return null; } }
+  function ambil() {
+    var data = [];
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || el.type === 'hidden' || el.type === 'submit' || el.tagName === 'BUTTON') return;
+      data.push({ n: el.name, v: el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value });
+    });
+    return { rows: wadah.children.length, f: data };
+  }
+  var awal = JSON.stringify(ambil().f);
+  function kotor() { return JSON.stringify(ambil().f) !== awal; }
+  function simpan() {
+    var st = simpanan(); if (!st) return;
+    try { if (kotor()) { var d = ambil(); d.t = new Date().toISOString(); st.setItem(KEY, JSON.stringify(d)); } else st.removeItem(KEY); } catch (e) {}
+  }
+  function tunda() { clearTimeout(timer); timer = setTimeout(simpan, 400); }
+  form.addEventListener('input', tunda); form.addEventListener('change', tunda); form.addEventListener('click', tunda);
+  form.addEventListener('submit', function () { kirim = true; try { var st = simpanan(); if (st) st.removeItem(KEY); } catch (e) {} });
+  window.addEventListener('beforeunload', function (e) { if (!kirim && kotor()) { e.preventDefault(); e.returnValue = ''; } });
+
+  function pulihkan(d) {
+    var tambah = document.getElementById('tambah-item');
+    while (wadah.children.length < d.rows) tambah.click();
+    while (wadah.children.length > d.rows && wadah.children.length > 1) wadah.lastElementChild.remove();
+    var hitung = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || el.type === 'hidden' || el.type === 'submit' || el.tagName === 'BUTTON') return;
+      var idx = hitung[el.name] = (hitung[el.name] === undefined ? 0 : hitung[el.name] + 1);
+      var cocok = d.f.filter(function (x) { return x.n === el.name; })[idx];
+      if (!cocok) return;
+      if (el.type === 'checkbox') el.checked = cocok.v === '1'; else el.value = cocok.v;
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  var st = simpanan(), d = null;
+  try { d = st && st.getItem(KEY) ? JSON.parse(st.getItem(KEY)) : null; } catch (e) { d = null; }
+  if (d && !dariServer && JSON.stringify(d.f) !== awal) {
+    var jam = d.t ? new Date(d.t).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    var b = document.createElement('div'); b.className = 'alert ok'; b.style.display = 'flex'; b.style.gap = '12px'; b.style.alignItems = 'center'; b.style.flexWrap = 'wrap';
+    b.innerHTML = '<span style="flex:1">Ada draf pesanan yang belum disimpan' + (jam ? ' (' + jam + ')' : '') + '.</span><button type="button" class="btn kecil edit" id="draf-pulih">Pulihkan draf</button><button type="button" class="btn kecil abu" id="draf-buang">Buang</button>';
+    form.parentNode.insertBefore(b, form);
+    document.getElementById('draf-pulih').onclick = function () { pulihkan(d); b.remove(); };
+    document.getElementById('draf-buang').onclick = function () { try { st.removeItem(KEY); } catch (e) {} b.remove(); };
+  }
 })();
 </script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

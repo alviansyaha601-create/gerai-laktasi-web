@@ -29,7 +29,7 @@ filter_periode($dari, $sampai, 'Pembayaran terkonfirmasi dihitung menurut tangga
   <div class="ringkas-bayar" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
     <?php kartu('Pembayaran terkonfirmasi', rupiah($jml_lunas)); ?>
     <?php kartu('Pesanan lunas', count($lunas) . ' pesanan'); ?>
-    <?php kartu('Tagihan belum lunas', rupiah($jml_terbuka), '../pesanan/index.php' . qs_periode($dari, $sampai, ['bayar' => 'Belum Terkonfirmasi'])); ?>
+    <?php kartu('Tagihan belum lunas', rupiah($jml_terbuka), '../pesanan/index.php' . qs_periode($dari, $sampai, ['bayar' => 'belum_lunas'])); ?>
     <?php kartu('Pesanan belum lunas', count($terbuka) . ' (' . $gagal . ' gagal)'); ?>
   </div>
 </div>
