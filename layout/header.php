@@ -41,13 +41,14 @@ if (isset($pdo)) {
   <title><?= e($judul ?? 'Gerai Laktasi') ?> - Gerai Laktasi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="<?= $base ?>assets/img/favicon.png">
   <link rel="stylesheet" href="<?= $base ?>assets/style.css">
 </head>
 <body>
 <input type="checkbox" id="navtoggle" class="navtoggle">
 <div class="app">
   <aside class="sidebar">
-    <a class="logo" href="<?= $base ?>index.php"><span class="logo-bulat"></span>Gerai Laktasi</a>
+    <a class="logo" href="<?= $base ?>index.php" title="Gerai Laktasi"><img src="<?= $base ?>assets/img/logo.png" alt="Gerai Laktasi"></a>
     <nav class="menu">
       <?php foreach ($menu as $m): ?>
         <?php if ($m[0] === 'judul'): ?><div class="menu-judul"><?= e($m[1]) ?></div>
@@ -61,15 +62,16 @@ if (isset($pdo)) {
         <?php endif; ?>
       <?php endforeach; ?>
     </nav>
+    <div class="profil">
+      <span class="avatar"><?= e(strtoupper(substr($_SESSION['admin'] ?? 'AD', 0, 2))) ?></span>
+      <div class="profil-teks"><b><?= e($_SESSION['admin'] ?? 'Admin') ?></b><small>Administrator</small></div>
+      <form method="post" action="<?= $base ?>logout.php" class="form-keluar"><button class="btn-keluar" title="Keluar dari akun" aria-label="Keluar"><?= ikon('keluar', 18) ?></button></form>
+    </div>
   </aside>
   <div class="main">
     <header class="topbar">
       <label for="navtoggle" class="hamburger"><?= ikon('menu', 22) ?></label>
-      <div class="topbar-kanan">
-        <span class="muted"><?= date('d-m-Y') ?></span>
-        <span class="avatar"><?= e(strtoupper(substr($_SESSION['admin'] ?? 'AD', 0, 2))) ?></span><span class="peran"><?= e($_SESSION['admin'] ?? 'Admin') ?></span>
-        <form method="post" action="<?= $base ?>logout.php" class="form-keluar"><button class="btn-keluar" title="Keluar dari akun">Keluar</button></form>
-      </div>
+      <a class="topbar-logo" href="<?= $base ?>index.php"><img src="<?= $base ?>assets/img/logo-kecil.png" alt="Gerai Laktasi"></a>
     </header>
     <main class="konten">
 <?php flash_show(); ?>

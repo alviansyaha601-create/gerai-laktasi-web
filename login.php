@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk - Gerai Laktasi</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
@@ -31,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="halaman-login">
   <div class="login-wrap">
     <section class="login-kiri">
-      <div class="login-brand"><span class="logo-bulat"></span>Gerai Laktasi</div>
+      <div class="login-brand"><img src="assets/img/logo-kecil.png" alt="Gerai Laktasi">Gerai Laktasi</div>
       <div class="login-isi">
         <span class="login-lencana"><i></i>Admin Panel</span>
         <h1>Selamat datang <em>kembali</em></h1>
@@ -59,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </section>
     <section class="login-foto">
       <img src="assets/img/login-ibu-bayi.jpg" alt="Ibu dan bayi">
-      <div class="lf-sudut"><span class="logo-bulat"></span></div>
+      <div class="lf-sudut"><img src="assets/img/logo-kecil.png" alt=""></div>
       <div class="lf-chip lf-kal"><div class="h"><span>Pengiriman minggu ini</span><span>Nov 2026</span></div>
         <div class="d"><div>Sen<b>23</b></div><div>Sel<b>24</b></div><div>Rab<b>25</b></div><div class="on">Kam<b>26</b></div><div>Jum<b>27</b></div><div>Sab<b>28</b></div><div>Min<b>29</b></div></div></div>
     </section>
