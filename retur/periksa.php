@@ -26,8 +26,22 @@ judul_halaman("Terima & Periksa Retur $id", '<a class="btn abu" href="index.php"
     <input type="hidden" name="id" value="<?= e($id) ?>">
     <label>Kondisi barang yang diterima</label><select name="kondisi"><?php opsi(KONDISI_RETUR, 'Baik'); ?></select>
     <label>Jenis penyelesaian</label><select name="penyelesaian"><?php opsi(PENYELESAIAN_RETUR, $r['jenis_penyelesaian']); ?></select>
-    <p class="muted">Setuju + kondisi Baik: barang kembali ke stok. Tukar Barang: barang pengganti dikeluarkan dari stok. Rusak/Cacat tidak masuk stok. Tolak: stok tidak berubah.</p>
+    <p class="dampak-stok" id="dampak" data-stok="<?= (int)$r['jumlah_stok'] ?>" data-jml="<?= (int)$r['jumlah_retur'] ?>"></p>
     <div class="form-aksi"><button class="btn" name="aksi" value="setuju">Setujui Retur</button><button class="btn bahaya" name="aksi" value="tolak" onclick="return confirm('Tolak retur ini?')">Tolak</button></div>
   </form>
 </div>
+<script>
+(function () {
+  var kon = document.querySelector('[name=kondisi]'), pen = document.querySelector('[name=penyelesaian]'), el = document.getElementById('dampak');
+  var stok = +el.dataset.stok, jml = +el.dataset.jml;
+  function hitung() {
+    var d = (kon.value === 'Baik' ? jml : 0) - (pen.value === 'Tukar Barang' ? jml : 0), t;
+    if (d > 0) t = 'Jika disetujui: stok bertambah ' + d + ' unit (' + stok + ' → ' + (stok + d) + ').';
+    else if (d < 0) t = 'Jika disetujui: stok berkurang ' + (-d) + ' unit untuk barang pengganti (' + stok + ' → ' + (stok + d) + ').';
+    else t = 'Jika disetujui: stok tidak berubah (' + stok + ' unit).';
+    el.textContent = t + ' Jika ditolak: stok tidak berubah.';
+  }
+  kon.addEventListener('change', hitung); pen.addEventListener('change', hitung); hitung();
+})();
+</script>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

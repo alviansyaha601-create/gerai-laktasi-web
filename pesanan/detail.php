@@ -62,8 +62,7 @@ $f = function (string $aksi, string $label, string $kelas = '', string $konfirma
     <?php elseif ($p['status_pesanan'] === 'Dikirim'): ?>
       <?php if ($p['status_pengiriman'] === 'Terkirim'): ?><?= $f('selesai', 'Tandai Selesai') ?>
       <?php elseif ($p['status_pengiriman'] === 'Gagal'): ?><span class="muted">Pengiriman berstatus <b>Gagal</b>. Kirim ulang dulu lewat menu Pengiriman (ubah ke Dalam Perjalanan).</span>
-      <?php else: ?><?= $f('terima', 'Konfirmasi Diterima Pelanggan', '', 'Paket pesanan ' . $p['pesanan_id'] . ' sudah diterima pelanggan? Status pengiriman jadi Terkirim dan pesanan jadi Selesai.') ?>
-        <span class="muted">Sekali klik: pengiriman Terkirim + pesanan Selesai.</span><?php endif; ?>
+      <?php else: ?><?= $f('terima', 'Konfirmasi Diterima Pelanggan', '', 'Paket pesanan ' . $p['pesanan_id'] . ' sudah diterima pelanggan? Status pengiriman jadi Terkirim dan pesanan jadi Selesai.') ?><?php endif; ?>
     <?php elseif ($p['status_pesanan'] === 'Selesai'): ?><span class="muted">Pesanan selesai.</span>
     <?php endif; ?>
   </div>
@@ -104,12 +103,11 @@ $f = function (string $aksi, string $label, string $kelas = '', string $konfirma
       <div><label>Metode pembayaran</label><select name="metode"><?php foreach (METODE_BAYAR as $m): ?><option <?= ($lama['metode'] ?? $p['metode_pembayaran'] ?? '') === $m ? 'selected' : '' ?>><?= e($m) ?></option><?php endforeach; ?></select></div>
     </div>
     <label>Tanggal pembayaran</label><input type="date" name="tanggal" value="<?= e($lama['tanggal'] ?? date('Y-m-d')) ?>" max="<?= date('Y-m-d') ?>">
-    <p class="muted" style="margin:10px 0 0">Nominal harus sama dengan tagihan. Pembayaran sebagian belum didukung oleh struktur data.</p>
+    <p class="muted" style="margin:10px 0 0">Nominal harus sama dengan tagihan.</p>
     <div class="form-aksi"><button class="btn">Konfirmasi Lunas</button>
       <?php if ($p['status_pembayaran'] !== 'Gagal'): ?><button class="btn abu" form="form-gagal">Tandai Gagal</button><?php endif; ?></div>
   </form>
   <?php if ($p['status_pembayaran'] !== 'Gagal'): ?><form id="form-gagal" method="post" action="aksi.php" onsubmit="return confirm('Tandai pembayaran pesanan ini Gagal?')"><input type="hidden" name="id" value="<?= e($p['pesanan_id']) ?>"><input type="hidden" name="aksi" value="gagal"></form><?php endif; ?>
-  <?php elseif ($p['status_pembayaran'] === 'Lunas'): ?><p class="muted" style="margin:12px 0 0">Pembayaran sudah terkonfirmasi Lunas.</p>
   <?php endif; ?>
 </div>
 <div class="card"><h2>Item Pesanan</h2>

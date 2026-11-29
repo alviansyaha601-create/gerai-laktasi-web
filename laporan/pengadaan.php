@@ -18,7 +18,7 @@ $n_klaim = array_sum(array_column($klaim, 'n')); $n_rusak = array_sum(array_colu
 require __DIR__ . '/../layout/header.php';
 judul_halaman('Laporan');
 tab_laporan('pengadaan.php', $dari, $sampai);
-filter_periode($dari, $sampai, 'Periode berdasarkan tanggal pengadaan.');
+filter_periode($dari, $sampai, '', 'Tanggal pengadaan');
 $lp = '../pengadaan/index.php' . qs_periode($dari, $sampai);
 ?>
 <div class="card"><h2>Ringkasan Pengadaan</h2>

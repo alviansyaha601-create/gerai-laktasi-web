@@ -19,9 +19,9 @@ $menu = [
   ['produk/riwayat.php', 'Riwayat Stok', 'stok'],
   ['judul', 'Pengadaan'],
   ['pengadaan/index.php', 'Daftar Pengadaan', 'pengadaan'],
+  ['forwarder/index.php', 'Forwarder', 'forwarder'],
   ['klaim/index.php', 'Klaim Supplier', 'klaim'],
   ['supplier/index.php', 'Supplier', 'supplier'],
-  ['forwarder/index.php', 'Forwarder', 'forwarder'],
   ['judul', 'Laporan'],
   ['laporan/index.php', 'Laporan', 'laporan'],
 ];

@@ -163,9 +163,9 @@ $warna = ['#4D263F', '#A5285D', '#D9779F', '#F2B8CF', '#BFA9B6'];
       <div class="bar-baris"><div class="atas"><span><?= e($r['saluran_nama']) ?> · <?= e($r['jumlah_pesanan']) ?> pesanan</span><b><?= rupiah($r['total_penjualan']) ?></b></div><div class="bar-latar"><div class="bar-isi" style="width:<?= $pct ?>%"></div></div></div>
     <?php endforeach; if (!$per_saluran): ?><p class="kosong">Belum ada penjualan.</p><?php endif; ?>
   </div>
-  <div class="card"><h2>Produk Terlaris <small>jumlah terjual</small></h2>
+  <div class="card"><h2>Produk Terlaris</h2>
     <?php $mx = 0; foreach ($terlaris as $r) $mx = max($mx, (int)$r['terjual']); foreach ($terlaris as $r): $pct = $mx > 0 ? round($r['terjual'] / $mx * 100) : 0; ?>
-      <div class="bar-baris"><div class="atas"><span><?= e($r['produk_nama']) ?></span><b><?= e($r['terjual']) ?></b></div><div class="bar-latar"><div class="bar-isi" style="width:<?= $pct ?>%;background:var(--teal)"></div></div></div>
+      <div class="bar-baris"><div class="atas"><span><?= e($r['produk_nama']) ?></span><b><?= e($r['terjual']) ?> unit</b></div><div class="bar-latar"><div class="bar-isi" style="width:<?= $pct ?>%;background:var(--teal)"></div></div></div>
     <?php endforeach; if (!$terlaris): ?><p class="kosong">Belum ada data.</p><?php endif; ?>
   </div>
   <div class="card"><h2>Ringkasan Keuangan</h2>

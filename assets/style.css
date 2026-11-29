@@ -438,3 +438,11 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--biru);box-s
 .produk-aksi .btn.hapus{background:#fbe6ec;border:1px solid #f6cdd9;color:var(--merah);box-shadow:none}
 @media(max-width:1100px){.produk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.produk-grid{grid-template-columns:1fr}}
+/* ===== Catatan ringkas ===== */
+.cara-hitung{margin-top:16px;border:1px solid var(--garis);border-radius:14px;background:#FCF9FA;padding:2px 16px}
+.cara-hitung summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--navy);font-size:13.5px;list-style:none}
+.cara-hitung summary::-webkit-details-marker{display:none}
+.cara-hitung summary::before{content:'▸';display:inline-block;margin-right:8px;color:var(--biru);transition:transform .15s}
+.cara-hitung[open] summary::before{transform:rotate(90deg)}
+.cara-hitung p{margin:0 0 10px;color:var(--lembut);font-size:13px;line-height:1.55}
+.dampak-stok{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--biru-muda);color:var(--navy);font-size:13px;font-weight:600}

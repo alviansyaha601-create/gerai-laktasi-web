@@ -32,7 +32,6 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
   </div>
   <label>Alasan retur</label><input name="alasan_retur" value="<?= e($v['alasan_retur']) ?>" maxlength="100">
   <label>Jenis penyelesaian yang diminta</label><select name="jenis_penyelesaian"><?php opsi(PENYELESAIAN_RETUR, $v['jenis_penyelesaian']); ?></select>
-  <p class="muted">Kondisi barang diisi saat barang diterima dan diperiksa (tombol Periksa di daftar Retur).</p>
   <div class="form-aksi"><button class="btn">Ajukan Retur</button><a class="btn abu" href="index.php">Batal</a></div>
 </form>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

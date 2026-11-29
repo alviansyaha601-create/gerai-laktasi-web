@@ -35,7 +35,7 @@ judul_halaman('Riwayat Stok');
     <?php if ($sku !== ''): ?><div><span>Stok sekarang</span><b><?= (int)$produk[$sku]['jumlah_stok'] ?></b></div><?php endif; ?>
   </div>
   <?php if ($tercatat !== null): $awal = (int)$produk[$sku]['jumlah_stok'] - $tercatat; ?>
-    <p class="muted" style="margin-top:0">Seluruh dokumen <?= e($sku) ?> menghasilkan <?= $tercatat >= 0 ? '+' : '' ?><?= $tercatat ?>, sedangkan stok sekarang <?= (int)$produk[$sku]['jumlah_stok'] ?>. Selisihnya (<b><?= $awal >= 0 ? '+' : '' ?><?= $awal ?></b>) adalah stok awal, koreksi manual, atau data awal yang tidak tercatat sebagai dokumen.</p>
+    <p class="muted" style="margin-top:0">Seluruh dokumen <?= e($sku) ?> menghasilkan <?= $tercatat >= 0 ? '+' : '' ?><?= $tercatat ?>, sedangkan stok sekarang <?= (int)$produk[$sku]['jumlah_stok'] ?>. Selisihnya (<b><?= $awal >= 0 ? '+' : '' ?><?= $awal ?></b>).</p>
   <?php endif; ?>
   <?php if ($tak > 0): ?><p class="muted" style="margin-top:0"><?= $tak ?> baris pengadaan berstatus "Diterima Sebagian" tidak punya jumlah layak yang tercatat, jadi tidak dihitung (ditandai "tidak tercatat").</p><?php endif; ?>
   <div class="tabel-scroll"><table class="tabel rapat">
@@ -47,6 +47,9 @@ judul_halaman('Riwayat Stok');
         <td class="angka"><?php if ($r['delta'] === null): ?><span class="muted">tidak tercatat</span><?php else: ?><b style="color:<?= $r['delta'] > 0 ? 'var(--ok, #0a8f5b)' : 'var(--bahaya, #d6334c)' ?>"><?= $r['delta'] > 0 ? '+' : '' ?><?= (int)$r['delta'] ?></b><?php endif; ?></td></tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="5" class="kosong">Tidak ada pergerakan stok pada filter ini.</td></tr><?php endif; ?>
     </tbody></table></div>
-  <p class="muted" style="margin-bottom:0">Dihitung dari pesanan (tidak batal), pengadaan diterima, retur disetujui/selesai, dan klaim selesai. Pesanan yang dibatalkan tidak dihitung karena stoknya sudah dikembalikan.</p>
+  <details class="cara-hitung"><summary>Cara hitung</summary>
+    <p>Dihitung dari pesanan (tidak batal), pengadaan diterima, retur disetujui/selesai, dan klaim selesai. Pesanan yang dibatalkan tidak dihitung karena stoknya sudah dikembalikan.</p>
+    <p>Jika stok sekarang berbeda dari total dokumen, selisihnya adalah stok awal, koreksi manual, atau data awal yang tidak tercatat sebagai dokumen.</p>
+  </details>
 </div>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

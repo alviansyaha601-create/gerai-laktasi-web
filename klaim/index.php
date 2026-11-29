@@ -15,7 +15,6 @@ $tombol = ['Diproses' => 'Proses', 'Disetujui' => 'Setujui', 'Ditolak' => 'Tolak
 judul_halaman('Klaim Supplier');
 ?>
 <div class="card">
-  <p class="muted" style="margin-top:0">Klaim dibuat otomatis saat Terima Barang di Pengadaan (ada barang rusak). Alur: Diajukan → Diproses → Disetujui → Selesai. Stok barang pengganti bertambah satu kali saat klaim Selesai.</p>
   <form method="get" class="cari-bar">
     <input name="cari" value="<?= e($cari) ?>" placeholder="Cari ID klaim, pengadaan, produk, atau supplier">
     <select name="status" style="max-width:170px"><option value="">Semua status</option><?php opsi(STATUS_KLAIM, $status); ?></select>
@@ -33,7 +32,7 @@ judul_halaman('Klaim Supplier');
         <td class="angka"><?= (int)$r['jumlah_rusak'] ?> / <?= (int)$r['jumlah_barang'] ?></td><td><?= e($r['alasan_klaim']) ?></td><td><?= badge($r['status_klaim']) ?></td>
         <td class="aksi">
           <?php foreach (ALUR_KLAIM[$r['status_klaim']] as $ke): ?>
-            <form method="post" action="aksi.php" <?= $ke === 'Selesai' ? 'onsubmit="return confirm(\'Barang pengganti sudah diterima? Stok produk akan bertambah ' . (int)$r['jumlah_rusak'] . ' unit (hanya sekali).\')"' : ($ke === 'Ditolak' ? 'onsubmit="return confirm(\'Tolak klaim ini?\')"' : '') ?>>
+            <form method="post" action="aksi.php" <?= $ke === 'Selesai' ? 'onsubmit="return confirm(\'Barang pengganti sudah diterima? Stok akan bertambah ' . (int)$r['jumlah_rusak'] . ' unit.\')"' : ($ke === 'Ditolak' ? 'onsubmit="return confirm(\'Tolak klaim ini?\')"' : '') ?>>
               <input type="hidden" name="id" value="<?= e($r['klaim_id']) ?>"><input type="hidden" name="ke" value="<?= e($ke) ?>">
               <button class="btn kecil <?= $ke === 'Ditolak' ? 'hapus' : 'edit' ?>"><?= e($tombol[$ke]) ?></button></form>
           <?php endforeach; if (!ALUR_KLAIM[$r['status_klaim']]): ?><span class="muted">-</span><?php endif; ?></td></tr>

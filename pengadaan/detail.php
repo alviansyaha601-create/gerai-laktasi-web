@@ -37,11 +37,9 @@ judul_halaman('Pengadaan ' . $p['pengadaan_id'], '<a class="btn abu" href="index
     </div>
     <?php if ($p['status_penerimaan'] === 'Dipesan'): ?>
       <form method="post" action="aksi.php" class="aksi-baris"><input type="hidden" name="id" value="<?= e($id) ?>"><input type="hidden" name="aksi" value="kirim">
-        <button class="btn">Tandai Dalam Pengiriman</button><span class="muted">Barang sudah dikirim supplier, belum sampai.</span></form>
-    <?php elseif ($belum): ?>
-      <p class="muted" style="margin:0">Barang dalam perjalanan. Catat penerimaan di formulir di bawah saat barang tiba.</p>
-    <?php else: ?>
-      <p class="muted" style="margin:0">Penerimaan sudah dicatat (<?= e($p['status_penerimaan']) ?>). Penerimaan hanya bisa dicatat satu kali.</p>
+        <button class="btn">Tandai Dalam Pengiriman</button></form>
+    <?php elseif (!$belum): ?>
+      <p class="muted" style="margin:0">Penerimaan sudah dicatat (<?= e($p['status_penerimaan']) ?>).</p>
     <?php endif; ?>
   </div>
 </div>
@@ -61,7 +59,7 @@ judul_halaman('Pengadaan ' . $p['pengadaan_id'], '<a class="btn abu" href="index
     <?php endforeach; ?>
     </tbody></table></div>
   <p class="muted">Layak + rusak tidak boleh melebihi jumlah dipesan. Kalau total yang diterima kurang dari pesanan, status menjadi "Diterima Sebagian".</p>
-  <div class="form-aksi"><button class="btn">Catat Penerimaan</button></div>
+  <div class="form-aksi"><button class="btn">Catat Penerimaan</button><span class="muted">Stok bertambah saat barang diterima. Penerimaan hanya bisa dicatat sekali.</span></div>
 </form>
 <?php endif; ?>
 

@@ -107,7 +107,6 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
   <div class="card"><h2>Ringkasan</h2>
     <div class="mini"><span>Status pesanan awal</span><b><?= badge('Diproses') ?></b></div>
     <div class="mini"><span>Status pembayaran awal</span><b><?= badge('Belum Terkonfirmasi') ?></b></div>
-    <p class="muted" style="margin:10px 0 0">Pembayaran dan pengiriman dicatat setelah pesanan dibuat, lewat tombol di halaman Detail Pesanan.</p>
     <div class="total-box">
       <div><span>Total pesanan</span><b id="t-total">Rp 0</b></div>
       <div><span>Potongan voucher</span><b id="t-voucher">Rp 0</b></div>
@@ -116,7 +115,7 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
   </div>
 </div>
 
-<div class="card"><h2>Item Pesanan <small>harga diambil otomatis dari produk, stok dicek saat disimpan</small></h2>
+<div class="card"><h2>Item Pesanan</h2>
   <?php if (isset($err['item'])): ?><div class="err-text" style="margin-bottom:10px"><?= e($err['item']) ?></div><?php endif; ?>
   <div id="daftar-item">
   <?php foreach ($baris as $b): ?>

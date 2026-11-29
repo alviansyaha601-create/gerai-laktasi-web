@@ -54,7 +54,9 @@ judul_halaman('Pesanan', '<a class="btn" href="create.php">' . ikon('plus', 16) 
         <td><?php kotak_status($r['pesanan_id'], 'bayar', $r['status_pembayaran'], STATUS_BAYAR); ?></td>
         <td class="aksi">
           <a class="btn kecil edit" href="edit.php?id=<?= e($r['pesanan_id']) ?>" title="Edit pesanan"><?= ikon('edit', 14) ?></a>
+          <?php if (!in_array($r['status_pesanan'], ['Dikirim', 'Selesai'], true)): ?>
           <form method="post" action="delete.php" onsubmit="return confirm('Hapus pesanan <?= e($r['pesanan_id']) ?>? Stok dikembalikan hanya jika barang belum dikirim.')"><input type="hidden" name="id" value="<?= e($r['pesanan_id']) ?>"><button class="btn kecil hapus" title="Hapus pesanan"><?= ikon('hapus', 14) ?></button></form>
+          <?php endif; ?>
         </td>
       </tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="9" class="kosong">Tidak ada pesanan.</td></tr><?php endif; ?>

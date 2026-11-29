@@ -23,7 +23,7 @@ $gagal = count(array_filter($terbuka, fn($r) => $r['status_pembayaran'] === 'Gag
 require __DIR__ . '/../layout/header.php';
 judul_halaman('Laporan');
 tab_laporan('pembayaran.php', $dari, $sampai);
-filter_periode($dari, $sampai, 'Pembayaran terkonfirmasi dihitung menurut tanggal pembayaran. Tagihan terbuka dihitung menurut tanggal pesanan (pesanan dibatalkan dan tagihan Rp0 tidak dihitung).');
+filter_periode($dari, $sampai, 'Lunas dihitung menurut tanggal bayar, tagihan terbuka menurut tanggal pesanan.');
 ?>
 <div class="card"><h2>Ringkasan Pembayaran</h2>
   <div class="ringkas-bayar" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">

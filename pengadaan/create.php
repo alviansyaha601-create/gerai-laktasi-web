@@ -82,7 +82,6 @@ if (isset($err['umum'])) echo '<div class="alert err">' . e($err['umum']) . '</d
   </div>
   <div class="card"><h2>Ringkasan</h2>
     <div class="mini"><span>Status awal</span><b><?= badge('Dipesan') ?></b></div>
-    <p class="muted" style="margin:10px 0 0">Supplier atau forwarder baru ikut tersimpan bersama pengadaan (gagal satu, batal semua). Stok produk baru bertambah saat barang diterima lewat tombol "Terima Barang" di Detail Pengadaan.</p>
     <div class="total-box"><div class="besar"><span>Total pengadaan</span><b id="t-total">Rp 0</b></div></div>
   </div>
 </div>

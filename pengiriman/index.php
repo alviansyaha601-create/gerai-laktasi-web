@@ -14,7 +14,7 @@ $st = $pdo->prepare($sql . ' GROUP BY pg.pengiriman_id ORDER BY pg.pengiriman_id
 judul_halaman('Pengiriman');
 ?>
 <div class="card">
-  <p class="muted" style="margin:0 0 12px">Pengiriman dibuat dari <b>Detail Pesanan</b> lewat tombol Serahkan ke Kurir. Di sini statusnya diperbarui lewat dropdown.</p>
+  <p class="muted" style="margin:0 0 12px">Buat resi dari Detail Pesanan → Serahkan ke Kurir.</p>
   <form method="get" class="cari-bar">
     <input name="cari" value="<?= e($cari) ?>" placeholder="Cari resi, ekspedisi, atau ID">
     <select name="status" style="max-width:190px"><option value="">Semua status</option><?php foreach (STATUS_KIRIM as $s): ?><option <?= $status === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select>

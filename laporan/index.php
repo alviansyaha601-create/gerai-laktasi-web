@@ -26,7 +26,7 @@ $daftar = $q("SELECT ps.pesanan_id, ps.waktu_pesanan, pl.pelanggan_nama, sl.salu
 require __DIR__ . '/../layout/header.php';
 judul_halaman('Laporan');
 tab_laporan('index.php', $dari, $sampai);
-filter_periode($dari, $sampai, 'Periode berdasarkan tanggal pesanan. Pesanan dibatalkan tidak dihitung ke nilai penjualan.');
+filter_periode($dari, $sampai, '', 'Tanggal pesanan');
 $lp = 'pesanan/index.php' . qs_periode($dari, $sampai);
 ?>
 <div class="card"><h2>Ringkasan Penjualan</h2>
@@ -37,7 +37,7 @@ $lp = 'pesanan/index.php' . qs_periode($dari, $sampai);
     <?php kartu('Refund retur', '- ' . rupiah($refund), '../retur/index.php'); ?>
     <?php kartu('Penjualan bersih', rupiah($bersih)); ?>
   </div>
-  <p class="muted" style="margin-bottom:0">Penjualan bersih = pembayaran lunas − refund retur (Refund yang Disetujui/Selesai). Voucher dalam periode: <?= rupiah($tot['voucher']) ?>. Pesanan dibatalkan di periode ini: <?= $batal ?>.</p>
+  <p class="muted" style="margin-bottom:0">Voucher dalam periode: <?= rupiah($tot['voucher']) ?> · Pesanan dibatalkan: <?= $batal ?>.</p>
 </div>
 <div class="grid g2">
   <div class="card"><h2>Per Status Pesanan</h2>
@@ -49,7 +49,7 @@ $lp = 'pesanan/index.php' . qs_periode($dari, $sampai);
     <?php foreach ($saluran as $r): ?><tr><td><?= e($r['saluran_nama']) ?></td><td class="angka"><?= (int)$r['n'] ?></td><td class="angka"><?= rupiah($r['nilai']) ?></td></tr>
     <?php endforeach; if (!$saluran): ?><tr><td colspan="3" class="kosong">Tidak ada data.</td></tr><?php endif; ?></tbody></table></div></div>
 </div>
-<div class="card"><h2>Per Produk <small>terjual bersih = terjual − retur disetujui; omzet = harga × jumlah sebelum voucher</small></h2>
+<div class="card"><h2>Per Produk</h2>
   <div class="tabel-scroll"><table class="tabel rapat"><thead><tr><th>SKU</th><th>Produk</th><th class="angka">Terjual</th><th class="angka">Retur</th><th class="angka">Terjual bersih</th><th class="angka">Omzet</th></tr></thead><tbody>
   <?php foreach ($produk as $r): ?><tr><td><b><?= e($r['sku']) ?></b></td><td><?= e($r['produk_nama']) ?></td><td class="angka"><?= (int)$r['terjual'] ?></td><td class="angka"><?= (int)$r['diretur'] ?></td><td class="angka"><b><?= (int)$r['terjual'] - (int)$r['diretur'] ?></b></td><td class="angka"><?= rupiah($r['omzet']) ?></td></tr>
   <?php endforeach; if (!$produk): ?><tr><td colspan="6" class="kosong">Tidak ada penjualan pada periode ini.</td></tr><?php endif; ?></tbody></table></div></div>
@@ -57,4 +57,8 @@ $lp = 'pesanan/index.php' . qs_periode($dari, $sampai);
   <div class="tabel-scroll"><table class="tabel rapat"><thead><tr><th>ID</th><th>Waktu</th><th>Pelanggan</th><th>Saluran</th><th class="angka">Tagihan</th><th>Status</th><th>Pembayaran</th></tr></thead><tbody>
   <?php foreach ($daftar as $r): ?><tr><td><a href="../pesanan/detail.php?id=<?= e($r['pesanan_id']) ?>"><b><?= e($r['pesanan_id']) ?></b></a></td><td style="white-space:nowrap"><?= e(date('d-m-Y H:i', strtotime($r['waktu_pesanan']))) ?></td><td><?= e($r['pelanggan_nama']) ?></td><td><?= e($r['saluran_nama']) ?></td><td class="angka"><?= rupiah($r['tagihan']) ?></td><td><?= badge($r['status_pesanan']) ?></td><td><?= badge($r['status_pembayaran']) ?></td></tr>
   <?php endforeach; if (!$daftar): ?><tr><td colspan="7" class="kosong">Tidak ada pesanan pada periode ini.</td></tr><?php endif; ?></tbody></table></div></div>
+<details class="cara-hitung"><summary>Cara hitung</summary>
+  <p><b>Penjualan bersih</b> = pembayaran lunas − refund retur (yang berstatus Disetujui/Selesai). Pesanan dibatalkan tidak dihitung ke nilai penjualan.</p>
+  <p><b>Terjual bersih</b> = terjual − retur disetujui. <b>Omzet</b> = harga × jumlah, sebelum voucher.</p>
+</details>
 <?php require __DIR__ . '/../layout/footer.php'; ?>
