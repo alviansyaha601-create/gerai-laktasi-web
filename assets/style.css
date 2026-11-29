@@ -407,3 +407,34 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--biru);box-s
 .stat .sub{line-height:1.35}
 @media(max-width:1280px){.stat{padding:18px}.stat .nilai{font-size:20px}}
 .mini b{white-space:nowrap}.mini span{min-width:0}
+
+/* ===== Katalog produk (grid 3 kartu) ===== */
+.hijau{color:var(--hijau)}.merah{color:var(--merah)}
+.ph-ikon{color:rgba(255,255,255,.9)}
+.produk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:20px}
+.produk-kartu{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:10px;display:flex;flex-direction:column;min-width:0;box-shadow:0 1px 2px rgba(77,38,63,.03);transition:transform .18s,box-shadow .18s}
+.produk-kartu:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(77,38,63,.1)}
+.produk-foto{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F3ECEF;flex:none}
+.produk-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph0{background:linear-gradient(135deg,#4D263F,#A5285D)}.ph1{background:linear-gradient(135deg,#A5285D,#D9779F)}
+.ph2{background:linear-gradient(135deg,#6a3453,#C4457D)}.ph3{background:linear-gradient(135deg,#C4457D,#F2B8CF)}
+.ph4{background:linear-gradient(135deg,#7a2f66,#D9779F)}.ph5{background:linear-gradient(135deg,#A5285D,#E8A3BC)}
+.produk-isi{padding:12px 6px 6px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.produk-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.produk-sku{font-size:11.5px;font-weight:700;color:var(--lembut);letter-spacing:.03em}
+.produk-meta .pill{font-size:11px;padding:2px 9px}
+.produk-isi h3{margin:0;font-size:16px;font-weight:800;line-height:1.3;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.produk-utama{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:2px}
+.produk-harga{font-size:21px;font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap}
+.produk-stok{font-size:13px;font-weight:700;white-space:nowrap}
+.produk-stok.ok{color:var(--hijau)}.produk-stok.warn{color:var(--oranye)}.produk-stok.bad{color:var(--merah)}
+.produk-sekunder{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--lembut);padding-bottom:10px;border-bottom:1px solid #F3ECEF}
+.produk-sekunder b{font-weight:700}
+.produk-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:6px}
+.produk-aksi form{margin:0;display:block}
+.produk-aksi .btn{width:100%;justify-content:center;padding:8px 10px}
+.produk-aksi .btn.edit{background:#fff;border:1px solid var(--garis);color:var(--navy);box-shadow:none}
+.produk-aksi .btn.edit:hover{background:var(--biru-muda);border-color:#f0c7d8;color:var(--biru)}
+.produk-aksi .btn.hapus{background:#fbe6ec;border:1px solid #f6cdd9;color:var(--merah);box-shadow:none}
+@media(max-width:1100px){.produk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.produk-grid{grid-template-columns:1fr}}

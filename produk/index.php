@@ -31,16 +31,13 @@ judul_halaman('Produk', '<a class="btn" href="create.php">' . ikon('plus', 16) .
     $laba = (int)$r['harga_jual'] - (int)$r['harga_beli_terakhir']; ?>
   <div class="produk-kartu">
     <div class="produk-foto ph<?= $ph ?>">
-      <?php if ($u): ?><img src="<?= e($u) ?>" alt="<?= e($r['produk_nama']) ?>"><?php else: ?><span class="ph-ikon"><?= ikon('produk', 64) ?></span><?php endif; ?>
-      <span class="pill <?= $cls ?> produk-status"><?= $lbl ?></span><span class="produk-sku"><?= e($r['sku']) ?></span>
+      <?php if ($u): ?><img src="<?= e($u) ?>" alt="<?= e($r['produk_nama']) ?>" loading="lazy"><?php else: ?><span class="ph-ikon"><?= ikon('produk', 48) ?></span><?php endif; ?>
     </div>
     <div class="produk-isi">
-      <h3><?= e($r['produk_nama']) ?></h3>
-      <p class="produk-desk"><?= e($r['produk_deskripsi'] ?? '') ?></p>
-      <div class="produk-harga"><?= rupiah($r['harga_jual']) ?></div>
-      <div class="muted">Modal <?= rupiah($r['harga_beli_terakhir']) ?> · Laba <b class="<?= $laba >= 0 ? 'hijau' : 'merah' ?>"><?= rupiah($laba) ?></b></div>
-      <div class="stok-baris"><span>Stok <b><?= $stok ?></b></span><span class="muted">diperbarui <?= e(date('d-m-Y', strtotime($r['tanggal_pembaruan']))) ?></span></div>
-      <div class="bar-latar"><div class="bar-isi s-<?= $cls ?>" style="width:<?= min(100, round($stok / 60 * 100)) ?>%"></div></div>
+      <div class="produk-meta"><span class="produk-sku"><?= e($r['sku']) ?></span><span class="pill <?= $cls ?>"><?= $lbl ?></span></div>
+      <h3 title="<?= e($r['produk_deskripsi'] ?? '') ?>"><?= e($r['produk_nama']) ?></h3>
+      <div class="produk-utama"><span class="produk-harga"><?= rupiah($r['harga_jual']) ?></span><span class="produk-stok <?= $cls ?>">Stok <?= $stok ?> unit</span></div>
+      <div class="produk-sekunder"><span>Modal <?= rupiah($r['harga_beli_terakhir']) ?></span><span>Laba <b class="<?= $laba >= 0 ? 'hijau' : 'merah' ?>"><?= rupiah($laba) ?></b></span></div>
       <div class="produk-aksi">
         <a class="btn kecil edit" href="edit.php?id=<?= e($r['sku']) ?>"><?= ikon('edit', 14) ?> Edit</a>
         <form method="post" action="delete.php" onsubmit="return confirm('Hapus produk <?= e($r['produk_nama']) ?>?')"><input type="hidden" name="id" value="<?= e($r['sku']) ?>"><button class="btn kecil hapus"><?= ikon('hapus', 14) ?> Hapus</button></form>
